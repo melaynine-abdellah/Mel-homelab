@@ -197,9 +197,6 @@ The web tour was recorded with Playwright in a headless Chromium, frame by frame
 recorded with `adb shell screenrecord` while a script tapped through read-only screens, then framed by
 [`frame-phone.sh`](media/frame-phone.sh) and [`phone-frame.mjs`](media/phone-frame.mjs).
 
-Before publishing, every frame of every video went through on-device text recognition (Apple Vision), and anything
-that reads as an IP address, MAC address, e-mail or account name was blurred.
-
 The images on this page are drawn by [`make-visuals.py`](media/make-visuals.py) and checked with `node render.mjs <file.svg>`.
 
 ## <img src="docs/assets/icons/lock.svg" width="26" align="top"> Secrets
