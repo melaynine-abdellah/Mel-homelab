@@ -34,7 +34,7 @@ await s.click(vis(page.getByText('Dashboard', { exact: true })), { after: 0 }); 
 await s.click(vis(page.locator('a[href$="/servers"]')), { after: 0 });
 await page.waitForURL(/\/servers$/, { timeout: 8000 }).catch(() => page.goto('http://192.168.100.49:8000/servers')); await settle();
 await s.click(vis(page.locator('a[href*="/server/"]')), { after: 0 });
-await page.waitForURL(/\/server\//, { timeout: 8000 }).catch(() => page.goto('http://192.168.100.49:8000/server/a6dgtrv9zczjhhclll34dka6')); await settle(2000);
+await page.waitForURL(/\/server\//, { timeout: 8000 }).catch(() => page.goto('http://192.168.100.49:8000/server/<server-id>')); await settle(2000);
 for (const t of ['Debian GNU/Linux 12 (bookworm)', '8 GB', '29.10.0']) { await s.glide(vis(page.getByText(t, { exact: true })), 600); await s.wait(400); }
 await s.wait(1200);
 await s.stop('coolify');

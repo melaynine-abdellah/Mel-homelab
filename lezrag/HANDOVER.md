@@ -170,8 +170,8 @@ The plan is to fine-tune a small model (Qwen3.5-2B) on Lezrag's own work, then r
   ```bash
   export JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home
   cd jarvis/android && ./gradlew -q assembleDebug
-  adb -s zh6tztm7huk7du8l install -r app/build/outputs/apk/debug/app-debug.apk
-  adb -s zh6tztm7huk7du8l shell monkey -p com.mel.jarvis -c android.intent.category.LAUNCHER 1
+  adb -s <device-id> install -r app/build/outputs/apk/debug/app-debug.apk
+  adb -s <device-id> shell monkey -p com.mel.jarvis -c android.intent.category.LAUNCHER 1
   ```
 - **Before touching the phone**, check it's idle. Continue only if the count is 0:
   ```bash
