@@ -112,6 +112,46 @@ at any moment, as on a real phone call, instead of waiting for a turn:
 Speech becomes text with Whisper on the server (through Groq by default). Lezrag's voice comes from ElevenLabs, with
 Unreal Speech (English) or the phone's own voice as fallbacks.
 
+**Why it stands out.** Lezrag listens while it talks, as only the newest native voice models do, and on top of that
+**it can act on what it hears**: in the middle of a call it can read logs, restart a container or run any of its 61
+tools, and anything that changes the server waits for the owner's fingerprint on the call screen. It runs on any LLM,
+with failover, and a call can cost nothing.
+
+<img src="docs/assets/lezrag-voice-compare.svg" alt="The same interruption in three systems: Lezrag lowers its voice, stops after 0.7 s, starts transcribing at a 0.3 s pause and answers sentence by sentence, with 61 tools and fingerprint approval; a turn-based assistant does not hear the owner while it talks and answers only after a beep and a long wait; a native full-duplex model stops almost at once and answers from the audio" width="100%">
+
+| | **Lezrag** | Turn-based voice assistants | Native full-duplex models (Moshi, OpenAI Realtime, Gemini Live) |
+|---|---|---|---|
+| Acts during the call | **Yes: all 61 tools, fingerprint approval for changes** | Depends on the app | Depends on the app |
+| Model | **Any text LLM, with failover** | Fixed | One audio model |
+| Cost of a minute of call | **$0 on free tiers**, ≈ $0.008–0.03 paid | — | ≈ $0.012–0.048 |
+| Microphone while it talks | **On, echo cancelled** | Off | On |
+| Cutting in | **Lowers its voice, stops after 0.7 s; a "mm-hmm" lets it go on** | Wait for the end, or press a button | Stops and listens |
+| Answer starts | **Sentence by sentence, transcription starts at a 0.3 s pause** | After the whole answer is written | Almost at once |
+
+<img src="docs/assets/lezrag-voice-cost.svg" alt="Cost of one minute of a call at December 2026 list prices: Lezrag on free tiers $0, Lezrag on paid Groq with the phone's voice about $0.008 to $0.012, with ElevenLabs about $0.026 to $0.03; Gemini 3.8 Live about $0.012, OpenAI gpt-realtime-2.1-mini about $0.015, gpt-realtime-2.1 about $0.048" width="100%">
+
+<details>
+<summary><b>How the cost was worked out</b></summary>
+
+One minute of call, each side talking about 30 seconds. List prices, read on the providers' pricing pages in December 2026.
+
+| Part | Price | One minute |
+|---|---|---|
+| **Lezrag:** Whisper large v3 on Groq | $0.111 per hour of audio, at least 10 s billed per request | 6 short sentences, some sent twice by the early transcription: ≈ $0.002–0.004 |
+| **Lezrag:** gpt-oss-120b on Groq | $0.33 per million input tokens, $0.71 per million output | 2–3 requests of about 8,000 tokens (6,500 are the tool definitions): ≈ $0.006–0.008 |
+| **Lezrag:** ElevenLabs Flash / Turbo | $0.04 per 1,000 characters | 30 s of speech is about 450 characters: ≈ $0.018 |
+| OpenAI gpt-realtime-2.1 | $32 per million audio tokens in, $64 out | 300 tokens heard, 600 spoken: ≈ $0.048 |
+| OpenAI gpt-realtime-2.1-mini | $10 in, $20 out | ≈ $0.015 |
+| Gemini 3.8 Live | $0.005 per minute heard, $0.018 per minute spoken | ≈ $0.012 |
+
+The figures leave out the conversation history that every turn sends again, which raises all of them as a call grows.
+On free tiers (Groq, Gemini) and the phone's own voice, a Lezrag call costs nothing; with paid Groq and the phone's
+voice, only the first two lines count (≈ $0.008–0.012). The native models charge from the first minute, except Gemini's
+free tier. Moshi's weights are free, but it runs on a GPU you host. What the native models do better: they hear the tone
+of voice, not only the words, and start answering a moment sooner.
+
+</details>
+
 <details>
 <summary><b>Design decisions</b></summary>
 
