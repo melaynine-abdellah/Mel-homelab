@@ -1,10 +1,10 @@
-# 10. Aide-Mémoire des Services et Ports Réseau (Cheat Sheet)
+# 10. Services and network ports (cheat sheet)
 
-| Service / Machine | Adresse IP & Port | Rôle Technique | Protocole |
+| Service / machine | Address and port | Role | Protocol |
 | :--- | :--- | :--- | :--- |
-| **Hôte Proxmox VE** | `https://192.168.100.42:8006` | Supervision globale, gestion des ressources et sauvegardes | HTTPS / Web |
-| **Coolify PaaS** | `http://192.168.100.49:8000` | Déploiement d'applications, orchestration Docker & SGBD | HTTP / Web |
-| **FileBrowser Web** | `http://192.168.100.50:8080` | Gestionnaire et explorateur de fichiers personnels (600 Go) | HTTP / Web |
-| **MinIO Console** | `http://192.168.100.50:9001` | Tableau de bord de gestion des buckets de stockage objet | HTTP / Web |
-| **MinIO S3 API** | `http://192.168.100.50:9000` | Point de terminaison API pour l'upload/download applicatif | S3 API |
-| **Terminal SSH** | `ssh root@192.168.100.42` | Accès distant en ligne de commande à l'hôte physique | SSH (Port 22) |
+| **Proxmox VE host** | `https://HOST_IP:8006` | Overall supervision, resources and backups | HTTPS / web |
+| **Coolify PaaS** | `http://CT100_IP:8000` | Application deployment, Docker and database orchestration | HTTP / web |
+| **FileBrowser web** | `http://CT200_IP:8080` | Personal file manager and browser (600 GB) | HTTP / web |
+| **MinIO console** | `http://CT200_IP:9001` | Dashboard for the object storage buckets | HTTP / web |
+| **MinIO S3 API** | `http://CT200_IP:9000` | API endpoint for application uploads and downloads | S3 API |
+| **SSH terminal** | `ssh root@HOST_IP` | Command-line access to the physical host | SSH (port 22) |

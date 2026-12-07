@@ -23,7 +23,7 @@
 <text class="mu" x="16" y="464" font-size="13" font-weight="400" text-anchor="start">Tailscale (WireGuard)</text>
 <text class="mu" x="16" y="482" font-size="13" font-weight="400" text-anchor="start">full management</text>
 <rect class="ln" x="250" y="110" width="950" height="460" rx="14" fill="none" stroke-width="1" stroke-dasharray="4 4"/>
-<text class="mu" x="274" y="140" font-size="12" font-weight="600" text-anchor="start" letter-spacing="2">PROXMOX VE HOST · mel · 192.168.100.42</text>
+<text class="mu" x="274" y="140" font-size="12" font-weight="600" text-anchor="start" letter-spacing="2">PROXMOX VE HOST · mel</text>
 <rect class="chip" x="274" y="154" width="175" height="24" rx="12.0" stroke-width="1"/>
 <text class="mu" x="284" y="168" font-size="12" font-weight="500" text-anchor="start">Tailscale subnet router</text>
 <rect class="chip" x="456.56" y="154" width="228" height="24" rx="12.0" stroke-width="1"/>

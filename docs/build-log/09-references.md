@@ -1,28 +1,38 @@
-# 9. Références et Sources Officielles Internationales (Engineering Standards)
+# 9. Official references (engineering standards)
 
-Chaque choix technique mis en œuvre dans cette architecture s'appuie sur des standards reconnus et des documentations officielles :
+Every technical choice in this architecture rests on recognised standards and official documentation:
 
-1. **Virtualisation Proxmox et modèles de stockage :**
-   * [Proxmox VE Documentation: Linux Containers (LXC)](https://pve.proxmox.com/pve-docs/chapter-pct.html) — Référence sur l'absence d'overhead CPU/RAM et l'accès direct aux ressources.
-   * [Proxmox Wiki: Storage Models & ZFS Performance](https://pve.proxmox.com/wiki/Storage) — Analyse des pertes de performances liées à ZFS sur disque HDD individuel.
+1. **Proxmox virtualisation and storage models:**
+   * [Proxmox VE Documentation: Linux Containers (LXC)](https://pve.proxmox.com/pve-docs/chapter-pct.html): no CPU/RAM
+     overhead and direct access to resources.
+   * [Proxmox Wiki: Storage Models & ZFS Performance](https://pve.proxmox.com/wiki/Storage): the performance cost of
+     ZFS on a single HDD.
 
-2. **Sous-système du Noyau Linux et gestion de l'affichage :**
-   * [The Linux Kernel Documentation: Kernel Mode Setting (KMS)](https://www.kernel.org/doc/html/latest/gpu/drm-kms.html) — Spécification du paramètre `nomodeset`.
+2. **The Linux kernel's display subsystem:**
+   * [The Linux Kernel Documentation: Kernel Mode Setting (KMS)](https://www.kernel.org/doc/html/latest/gpu/drm-kms.html):
+     the `nomodeset` parameter.
 
-3. **Spécifications des dépôts Debian et gestion des paquets :**
-   * [Debian Sources.list Format Specification](https://wiki.debian.org/SourcesList) — Format moderne deb822 des fichiers de dépôts.
-   * [Proxmox Package Repositories](https://pve.proxmox.com/wiki/Package_Repositories) — Dépôts communautaires No-Subscription.
+3. **Debian repositories and package management:**
+   * [Debian Sources.list Format Specification](https://wiki.debian.org/SourcesList): the modern deb822 repository
+     file format.
+   * [Proxmox Package Repositories](https://pve.proxmox.com/wiki/Package_Repositories): the no-subscription community
+     repositories.
 
-4. **Architecture de la plateforme Coolify et Docker :**
-   * [Coolify Documentation: Requirements & LXC Setup](https://coolify.io/docs) — Directives officielles pour l'activation des options de conteneurs (`nesting`, `keyctl`).
+4. **The Coolify platform and Docker:**
+   * [Coolify Documentation: Requirements & LXC Setup](https://coolify.io/docs): official guidance on the container
+     options (`nesting`, `keyctl`).
 
-5. **Moteur de stockage BoltDB et concurrence :**
-   * [BoltDB Specification & File Locking Mechanisms](https://github.com/boltdb/bolt) — Modèle d'accès exclusif monoclé via les primitives `flock`.
+5. **The BoltDB storage engine and concurrency:**
+   * [BoltDB Specification & File Locking Mechanisms](https://github.com/boltdb/bolt): exclusive single-writer access
+     through `flock`.
 
-6. **Protocoles réseau et normes de routage IETF :**
-   * [Tailscale Documentation: Subnet Routers](https://tailscale.com/kb/1019/subnets) — Guide de configuration de la passerelle de sous-réseau.
-   * [IETF RFC 1812: Requirements for IP Version 4 Routers](https://datatracker.ietf.org/doc/html/rfc1812) — Standardisation du traitement du routage asymétrique.
-   * [IETF RFC 3022: Traditional IP Network Address Translator (NAT / MASQUERADE)](https://datatracker.ietf.org/doc/html/rfc3022) — Définition de la réécriture d'adresses réseau.
+6. **Network protocols and IETF routing standards:**
+   * [Tailscale Documentation: Subnet Routers](https://tailscale.com/kb/1019/subnets): setting up the subnet gateway.
+   * [IETF RFC 1812: Requirements for IP Version 4 Routers](https://datatracker.ietf.org/doc/html/rfc1812): how
+     asymmetric routing is handled.
+   * [IETF RFC 3022: Traditional IP Network Address Translator (NAT / MASQUERADE)](https://datatracker.ietf.org/doc/html/rfc3022):
+     network address rewriting.
 
-7. **Standard API de stockage objet S3 :**
-   * [Amazon Simple Storage Service (S3) API Reference](https://docs.aws.amazon.com/AmazonS3/latest/API/Welcome.html) — Standard implémenté par MinIO.
+7. **The S3 object storage API:**
+   * [Amazon Simple Storage Service (S3) API Reference](https://docs.aws.amazon.com/AmazonS3/latest/API/Welcome.html):
+     the standard MinIO implements.

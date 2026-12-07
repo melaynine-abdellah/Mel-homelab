@@ -4,7 +4,7 @@
 "use strict";
 
 const $ = (s, el = document) => el.querySelector(s);
-const LOGO = logoSvg();   // لزرگ (lezrag): a snapping hand (fx.js)
+const LOGO = logoSvg();   // Lezrag logo: a snapping hand (fx.js)
 $("#loginLogo").innerHTML = logoSvg();
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));

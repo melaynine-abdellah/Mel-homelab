@@ -1,6 +1,6 @@
-# commercial-apps (CT 100, 192.168.100.49)
+# commercial-apps (CT 100, CT100_IP)
 # The apps in production: Coolify (deploys them, in Docker) and nginx in front on ports 80 and 443.
-# Coolify UI: http://192.168.100.49:8000   Coolify's files: /data/coolify   nginx sites: /etc/nginx/sites-enabled
+# Coolify UI: http://CT100_IP:8000   Coolify's files: /data/coolify   nginx sites: /etc/nginx/sites-enabled
 # Use: cmds (everything) · cmds <word> (search, e.g. cmds logs) · cmds -l (sections). Ask Lezrag only what needs thinking.
 
 ## Docker: what runs

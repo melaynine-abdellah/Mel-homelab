@@ -1,6 +1,6 @@
 # Handover: mel homelab + Lezrag (formerly Jarvis)
 
-Read this first in a new session. It is the state as of **2026-12-06**. For how Lezrag works day to day, see [README.md](README.md); for the original design, [PLAN.md](PLAN.md); for the full architecture and the reasons behind the decisions, [SYSTEM_DESIGN.md](SYSTEM_DESIGN.md); for how the server was first built, [../homelab_server_documentation.md](../homelab_server_documentation.md) (French, partly outdated: MinIO and Laravel are gone).
+Read this first in a new session. It is the state as of **2026-12-06**. For how Lezrag works day to day, see [README.md](README.md); for the original design, [PLAN.md](PLAN.md); for the full architecture and the reasons behind the decisions, [SYSTEM_DESIGN.md](SYSTEM_DESIGN.md); for how the server was first built, [the build log](../docs/build-log/README.md) (partly outdated: MinIO and Laravel are gone).
 
 ## 1. Rules agreed with the owner (always in force)
 
@@ -14,7 +14,7 @@ Read this first in a new session. It is the state as of **2026-12-06**. For how 
 
 ## 2. The machine
 
-- Proxmox host `192.168.100.42`, reached as `ssh mel` (key auth, BatchMode works).
+- Proxmox host `HOST_IP`, reached as `ssh mel` (key auth, BatchMode works).
 - Lenovo QiTian M410, i5-6500 (4 cores). The fans are run by the board's embedded controller: Linux can't read or set them. The **cooling profile** replaces fan control (section 5).
 - Public name `<name>.duckdns.org` (DuckDNS). Its HTTPS certificate is self-signed (Let's Encrypt was never issued).
 - Tailscale subnet routing on the host (unchanged).
@@ -85,7 +85,7 @@ Each has Proxmox tags and Notes with `en:` and `ar:` lines; the app reads these 
 - **API token** (put it in a variable; never print it):
   ```bash
   T=$(ssh mel "pct exec 202 -- sh -c 'grep ^JARVIS_API_TOKEN= /etc/jarvis/secrets.env | cut -d= -f2-'")
-  curl -s -H "Authorization: Bearer $T" http://192.168.100.53:8080/api/app/overview
+  curl -s -H "Authorization: Bearer $T" http://CT202_IP:8080/api/app/overview
   ```
 - **Lessons learned:**
   - The monitor runs network checks before opening its own DB transaction, and `labels()` makes its host call with no DB connection open. Doing otherwise caused "database is locked".
@@ -144,7 +144,7 @@ The plan is to fine-tune a small model (Qwen3.5-2B) on Lezrag's own work, then r
 - **Lezrag tools:** devices, rates, DNS and captures in `tools_net.py`. Alerts, and blocking a device only after the owner approves.
 - **API:** `/api/app/network*`.
 - **Internet line quality** (added 2026-12-05):
-  - The `Wan` thread in `lezrag-netd` sends 20 pings each minute to the router, the provider's first gateway (found hourly by traceroute; currently 10.10.32.1), 1.1.1.1 and 8.8.8.8, and stores them in the `wan` table (kept 14 days).
+  - The `Wan` thread in `lezrag-netd` sends 20 pings each minute to the router, the provider's first gateway (found hourly by traceroute), 1.1.1.1 and 8.8.8.8, and stores them in the `wan` table (kept 14 days).
   - `lezrag-net wan [minutes]` returns loss and latency per step. The helper allows `net wan`.
   - Lezrag: the tool `internet_quality`, and in `tools_net.checks()` the function `_wan_notice()`. It is a **notice only, not an alert** (at the owner's request, so it isn't counted as an outage of the server or its services): one notification and a `network` event when the line turns bad (≥5% over 10 minutes, back to normal under 2%), goes down (2 minutes with no answer) or recovers. The state is kept in kv `net.wan.state`.
   - API: `GET /api/app/network/wan?minutes=N`. App: an "Internet line" card at the top of the Network screen.

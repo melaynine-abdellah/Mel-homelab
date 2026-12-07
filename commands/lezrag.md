@@ -1,4 +1,4 @@
-# lezrag (CT 202, 192.168.100.53)
+# lezrag (CT 202, CT202_IP)
 # Lezrag, the agent: its API on port 8080 (the app and web page talk to it), ntfy on port 80 (phone notifications),
 # dnsmasq on port 53 (DNS for the network tracking). Code: /opt/jarvis · settings: /etc/jarvis/jarvis.env · data: /var/lib/jarvis
 # Use: cmds (everything) · cmds <word> (search, e.g. cmds monitor) · cmds -l (sections). Ask Lezrag only what needs thinking.

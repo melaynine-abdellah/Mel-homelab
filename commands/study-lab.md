@@ -1,4 +1,4 @@
-# study-lab (CT 201, 192.168.100.52)
+# study-lab (CT 201, CT201_IP)
 # For learning and trials: Docker, nginx :80, PHP 8.2 (FPM), Node 18, Python 3.11, git.
 # MariaDB, PostgreSQL 15 and Redis run here too, on localhost only (no password for root locally).
 # Use: cmds (everything) · cmds <word> (search, e.g. cmds php) · cmds -l (sections). Ask Lezrag only what needs thinking.
@@ -23,7 +23,7 @@ php -v ; php -m
     Version; loaded extensions.
 
 php -S 0.0.0.0:8000 -t public
-    PHP's built-in server for a quick test: http://192.168.100.52:8000 (public is the web root).
+    PHP's built-in server for a quick test: http://CT201_IP:8000 (public is the web root).
 
 systemctl restart php8.2-fpm
     Restart PHP-FPM (what nginx uses) after changing /etc/php/8.2/fpm/php.ini.
@@ -54,7 +54,7 @@ pip install -r requirements.txt ; pip install <pkg> ; pip freeze > requirements.
     Install a project's packages; add one; record what's installed. Inside the venv only.
 
 python3 -m http.server 8000
-    Serve the current folder over HTTP: http://192.168.100.52:8000
+    Serve the current folder over HTTP: http://CT201_IP:8000
 
 ## Docker
 

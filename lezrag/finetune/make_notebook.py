@@ -21,8 +21,6 @@ CELLS = [
     md("""
 # Lezrag: fine-tune Qwen3.5-2B for tool use
 
-**بالعربية:** هذا الدفتر يدرّب Qwen3.5-2B على استدعاء الأدوات والعمل في الطرفية، من بيانات عامة مفتوحة الترخيص، ومن بيانات لزرگ إن رفعتها. في النهاية يحفظ النموذج بصيغة GGUF في Google Drive لتشغيله على study-lab.
-
 **How to run**
 1. Runtime → Change runtime type → **T4 GPU** (free) or L4/A100 (faster, and long Lezrag examples fit).
 2. Runtime → Run all. Allow Google Drive when asked: checkpoints and the result are saved there, so a dropped session can resume.

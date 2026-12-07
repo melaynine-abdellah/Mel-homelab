@@ -1,27 +1,29 @@
-# 6. Serveur de Stockage Dédié (LXC 200 - FileBrowser & MinIO S3)
+# 6. Dedicated storage server (LXC 200, FileBrowser and MinIO S3)
 
 ![FileBrowser Web Manager](../assets/logos/filebrowser_banner.png)
 
 ![MinIO High Performance Object Storage](../assets/logos/minio_logo.png)
 
-### 1. Architecture du pôle stockage
-Attribution de **600 Go** du disque HDD à ce serveur indépendant :
-1. **FileBrowser (Port 8080) :** Gestionnaire de fichiers Web ultra-léger (< 20 Mo de RAM) pour le stockage, l'organisation et le partage direct des documents personnels via navigateur.
-2. **MinIO Object Storage (Ports 9000 & 9001) :** Serveur de stockage objet compatible **Amazon S3 API** haute performance. Vos applications Web y téléversent leurs fichiers multimédias et sauvegardes de manière découplée.
+### 1. How the storage server is laid out
+**600 GB** of the HDD go to this separate server:
+1. **FileBrowser (port 8080):** a very light web file manager (under 20 MB of RAM) to store, organise and share
+   personal documents from a browser.
+2. **MinIO object storage (ports 9000 and 9001):** a high-performance object storage server compatible with the
+   **Amazon S3 API**. The web applications upload their media and backups to it, decoupled from the apps themselves.
 
-### 2. Script de provisionnement automatisé :
+### 2. Automated provisioning script
 ```bash
 #!/bin/bash
 
 # Script : 03_deploy_storage_server.sh
-# Rôle   : Provisionnement de 600 Go, déploiement de FileBrowser et de MinIO
+# Purpose: provision 600 GB, deploy FileBrowser and MinIO
 
 set -e
 
 TEMPLATE=$(pveam list local | grep debian-12 | tail -n 1 | awk '{print $1}')
 STORAGE=$(pvesm status -content rootdir | awk 'NR>1 {print $1; exit}')
 
-echo "==> Création du conteneur LXC 200 (600 Go de stockage, 3 Go RAM)..."
+echo "==> Creating LXC container 200 (600 GB of storage, 3 GB RAM)..."
 pct create 200 "$TEMPLATE" \
   --hostname storage-server \
   --cores 2 \
@@ -37,12 +39,12 @@ pct create 200 "$TEMPLATE" \
 pct start 200
 sleep 5
 
-echo "==> Déploiement et sécurisation des services de stockage..."
+echo "==> Deploying and securing the storage services..."
 pct exec 200 -- bash -c "
 apt update && apt install -y curl wget
 mkdir -p /srv/storage/personal /srv/storage/s3-data
 
-# 1. Installation de FileBrowser
+# 1. Install FileBrowser
 curl -fsSL https://raw.githubusercontent.com/filebrowser/get/master/get.sh | bash
 
 cat << 'EOF' > /etc/systemd/system/filebrowser.service
@@ -60,11 +62,11 @@ WantedBy=multi-user.target
 EOF
 
 /usr/local/bin/filebrowser config init -d /srv/storage/filebrowser.db
-/usr/local/bin/filebrowser users add admin <VOTRE_MOT_DE_PASSE_SECURISE> --perm.admin -d /srv/storage/filebrowser.db
+/usr/local/bin/filebrowser users add admin <YOUR_SECURE_PASSWORD> --perm.admin -d /srv/storage/filebrowser.db
 systemctl daemon-reload
 systemctl enable --now filebrowser
 
-# 2. Installation de MinIO S3
+# 2. Install MinIO S3
 wget -q https://dl.min.io/server/minio/release/linux-amd64/minio -O /usr/local/bin/minio
 chmod +x /usr/local/bin/minio
 
@@ -76,7 +78,7 @@ After=network.target
 [Service]
 User=root
 Environment=\"MINIO_ROOT_USER=admin\"
-Environment=\"MINIO_ROOT_PASSWORD=<VOTRE_MOT_DE_PASSE_SECURISE>\"
+Environment=\"MINIO_ROOT_PASSWORD=<YOUR_SECURE_PASSWORD>\"
 ExecStart=/usr/local/bin/minio server /srv/storage/s3-data --address \":9000\" --console-address \":9001\"
 Restart=always
 
@@ -88,20 +90,20 @@ systemctl daemon-reload
 systemctl enable --now minio
 "
 
-echo "==> Pôle de stockage opérationnel !"
+echo "==> Storage server running."
 ```
 
-### 3. Exemple d'intégration logicielle (TypeScript / S3 SDK) :
-Vos applications déployées dans Coolify communiquent directement avec le serveur de stockage via le réseau virtuel interne :
+### 3. Example integration (TypeScript / S3 SDK)
+The applications deployed in Coolify talk to the storage server directly over the internal network:
 ```typescript
 import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
 
 const s3Client = new S3Client({
-  endpoint: "http://192.168.100.50:9000",
+  endpoint: "http://CT200_IP:9000",
   region: "us-east-1",
   credentials: {
     accessKeyId: "admin",
-    secretAccessKey: "<VOTRE_MOT_DE_PASSE_SECURISE>",
+    secretAccessKey: "<YOUR_SECURE_PASSWORD>",
   },
   forcePathStyle: true,
 });

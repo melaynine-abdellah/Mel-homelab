@@ -153,7 +153,7 @@ enum class Kind(val label: String, val color: Int) {
     }
 }
 
-/** Drop the emoji and "لزرگ:" prefix the server puts in titles: the app styles them itself. */
+/** Drop the emoji and the "Lezrag:" prefix (in English or Arabic) the server puts in titles: the app styles them itself. */
 fun cleanTitle(title: String): String =
     title.replace(Regex("^[^\\p{L}]*"), "").removePrefix("Lezrag").removePrefix("لزرگ").trimStart(':', ' ').ifBlank { tr("Lezrag", "لزرگ") }
 

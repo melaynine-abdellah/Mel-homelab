@@ -230,7 +230,7 @@ The full diagnosis of each one is in the [troubleshooting post-mortem](docs/buil
 <table>
   <tr>
     <td width="60" align="center"><img src="docs/assets/icons/book.svg" width="30"></td>
-    <td><a href="docs/build-log/"><b>docs/build-log/</b></a><br>The original build, step by step, in French: BIOS, install, post-install script, Coolify, storage, Tailscale, incidents, references.</td>
+    <td><a href="docs/build-log/"><b>docs/build-log/</b></a><br>The original build, step by step: BIOS, install, post-install script, Coolify, storage, Tailscale, incidents, references.</td>
   </tr>
   <tr>
     <td align="center"><img src="docs/assets/icons/terminal.svg" width="30"></td>

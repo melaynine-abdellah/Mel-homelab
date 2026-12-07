@@ -9,7 +9,7 @@ import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.graphics.vector.group
 import androidx.compose.ui.unit.dp
 
-/** لزرگ (Lezrag) logo, a snapping hand, as an icon (the same drawing as res/drawable/ic_mark.xml). */
+/** Lezrag logo, a snapping hand, as an icon (the same drawing as res/drawable/ic_mark.xml). */
 private val LOGO_PATHS = listOf(
     "M178 124.2 L188 127.8",
     "M191.3 108.3 L198.5 118.4",

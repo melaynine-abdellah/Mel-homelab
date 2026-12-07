@@ -176,7 +176,7 @@ private fun Diagnosis(state: AppState, e: JSONObject) {
     }, Modifier.fillMaxWidth())
 }
 
-/** "2026-12-05 02:09" (server local time) → "منذ 3 س". */
+/** "2026-12-05 02:09" (server local time) → "3 h ago", in the app's language. */
 private fun sinceText(since: String): String = runCatching {
     val t = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US).parse(since)!!.time / 1000.0
     ago(t)

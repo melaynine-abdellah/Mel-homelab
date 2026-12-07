@@ -1,118 +1,136 @@
-# خطة بناء جارفس
+# Plan for building Lezrag
 
-هذه الخطة الكاملة لبناء جارفس كما وُصف في «جارفس: وكيل متخصص لسيرفر Proxmox»، مقسّمة إلى ست مراحل. المراحل 1 إلى 5 مبنية ومنشورة على الحاوية 202 (5 ديسمبر 2026)، والمرحلة 0 تخطّاها صاحب السيرفر.
+This is the full plan for building Lezrag (called Jarvis while it was built) as described in "Jarvis: a specialised
+agent for a Proxmox server", split into six phases. Phases 1 to 5 are built and deployed in container 202
+(5 December 2026); the owner chose to skip phase 0.
 
-| المرحلة | ما تضيفه | الحالة |
+<img src="../docs/assets/lezrag-phases.svg" alt="Animated: the six build phases fill in one after another; phase 0, backups, is skipped and replaced by a snapshot before every destructive action; phases 1 to 5 are done" width="100%">
+
+| Phase | What it adds | State |
 | --- | --- | --- |
-| 0 | النسخ الاحتياطي على قرص اللابتوب | **مُتخطّاة بقرار صاحب السيرفر**. التعويض: لقطة تلقائية قبل كل فعل مدمر، ولا توجد أداة تحذف حاوية |
-| 1 | المراقب وتنبيهات ntfy وأدوات القراءة و`jarvis chat` | **منفّذة** |
-| 2 | الأفعال القابلة للتراجع (إعادة تشغيل، إيقاف، لقطة، Coolify) | **منفّذة** |
-| 3 | الأفعال المدمرة بزر موافقة ولقطة تلقائية | **منفّذة** |
-| 4 | الذاكرة ودفاتر التشغيل والتشخيص والصوت | **منفّذة** (الصوت عبر Whisper على Groq فقط، بلا faster-whisper محلي) |
-| 5 | واجهة API وصفحة هاتف (PWA) | **منفّذة**. تطبيق هاتف أصلي ما زال لاحقاً |
+| 0 | Backups to the laptop's disk | **Skipped by the owner's decision.** Instead: an automatic snapshot before every destructive action, and no tool that deletes a container |
+| 1 | The monitor, ntfy alerts, read tools and `jarvis chat` | **Done** |
+| 2 | Reversible actions (restart, stop, snapshot, Coolify) | **Done** |
+| 3 | Destructive actions behind an approval button and an automatic snapshot | **Done** |
+| 4 | Memory, runbooks, diagnosis and voice | **Done** (voice through Whisper on Groq only, without a local faster-whisper) |
+| 5 | An API and a phone page (PWA) | **Done.** A native phone app was still to come |
 
-ما بُني بدقة، مقابل المواصفات:
+What was built, against the specification:
 
-| المواصفة | التنفيذ |
+| Specification | Implementation |
 | --- | --- |
-| أدوات محددة عبر MCP لـ Proxmox وCoolify | خادما MCP: `jarvis mcp proxmox` (28 أداة) و`jarvis mcp coolify`، بنفس قواعد الصلاحيات والموافقة |
-| خطة ثم موافقة بزر ثم لقطة ثم تنفيذ | الأداة المدمرة تُرسل طلباً بزرّي «موافقة/رفض» على ntfy، برمز لمرة واحدة ينتهي بعد 10 دقائق، ثم لقطة `jarvis_auto_*` ثم التنفيذ |
-| لا عبر root | توكنان: `monitor` (PVEAuditor) و`operator` (JarvisOperator: تشغيل/إيقاف، لقطات، استرجاع فقط). السجلات عبر مفتاح SSH مقيّد بسكربت قراءة على المضيف، بلا shell |
-| دفاتر تكتبها أنت | `/etc/jarvis/runbooks/*.md`. جارفس يقرأ، ويقترح التعديل كـ diff يحتاج موافقة |
-| ذاكرة عن السيرفر | جرد يحدّثه المراقب، عدد أعطال كل عنصر، وحقائق يحفظها جارفس (`remember_fact`) |
-| تشخيص قبل التنفيذ | عند تنبيه جديد: تشخيص بأدوات القراءة فقط، يصلك كإشعار، ولا يُنفّذ شيئاً |
-| نموذجان | `JARVIS_MODELS` للمحادثة، `JARVIS_MODELS_COMPLEX` للتشخيص، مع تبديل استباقي عند اقتراب حدود الاستخدام |
+| Specific tools over MCP for Proxmox and Coolify | Two MCP servers, `jarvis mcp proxmox` (28 tools) and `jarvis mcp coolify`, with the same permission and approval rules |
+| A plan, then a button approval, then a snapshot, then the action | A destructive tool sends a request with Approve / Deny buttons through ntfy, with a one-time token that expires after 10 minutes, then a `jarvis_auto_*` snapshot, then the action |
+| Not as root | Two tokens: `monitor` (PVEAuditor) and `operator` (JarvisOperator: start/stop, snapshots and restore only). Logs come through an SSH key restricted to a read-only script on the host, with no shell |
+| Runbooks you write | `/etc/jarvis/runbooks/*.md`. Lezrag reads them and proposes changes as a diff that needs approval |
+| Memory of the server | An inventory the monitor keeps up to date, a failure count per item, and facts Lezrag saves (`remember_fact`) |
+| Diagnosis before action | On a new alert: a diagnosis with read tools only, sent to you as a notification; nothing is run |
+| Two models | `JARVIS_MODELS` for chat, `JARVIS_MODELS_COMPLEX` for diagnosis, switching ahead of time when usage limits get close |
 
-## البنية
+## Architecture
 
-جارفس يعمل في الحاوية LXC 202 (`jarvis`)، ويكلّم Proxmox عبر API بتوكن محدود، لا عبر SSH أو root.
+Lezrag runs in LXC container 202 and talks to Proxmox through its API with a limited token, never through SSH or root.
 
 ```
-هاتفك ──(Tailscale)──> ntfy داخل الحاوية 202 <── المراقب (كل دقيقة، بلا LLM)
-                                               <── الملخص الصباحي (07:00)
-أنت ──> jarvis chat ──> حلقة الوكيل ──> LLM (Groq ← Gemini ← OpenRouter)
-                              │
-                              └──> سجل الأدوات (tools.py) ──> Proxmox API بتوكن jarvis@pve
-                                   كل استدعاء يُسجّل في SQLite
+your phone ──(Tailscale)──> ntfy in container 202 <── the monitor (every minute, no LLM)
+                                                  <── the morning summary (07:00)
+you ──> jarvis chat ──> agent loop ──> LLM (Groq → Gemini → OpenRouter)
+                             │
+                             └──> tool registry (tools.py) ──> Proxmox API with the jarvis@pve token
+                                  every call is logged in SQLite
 ```
 
-كل أداة لها درجة صلاحية من ثلاث، والوكيل يرفض أي أداة أعلى من الدرجة المسموحة في الإعدادات (`JARVIS_MAX_TIER`):
+Every tool has one of three permission tiers, and the agent refuses any tool above the tier allowed in the settings
+(`JARVIS_MAX_TIER`):
 
-| الدرجة | أمثلة | الشرط |
+| Tier | Examples | Condition |
 | --- | --- | --- |
-| `read` | الحالة، الحاويات، التخزين، المهام | بلا قيود |
-| `reversible` | إعادة تشغيل، إيقاف، لقطة | تُنفّذ وتُسجّل |
-| `destructive` | حذف، جدار ناري، shell حر | موافقة بزر + لقطة قبلها |
+| `read` | Status, containers, storage, tasks | None |
+| `reversible` | Restart, stop, snapshot | Runs and is logged |
+| `destructive` | Delete, firewall, free shell | Button approval, and a snapshot first |
 
-## المرحلة 0: النسخ الاحتياطي (شرط مسبق)
+## Phase 0: backups (prerequisite)
 
-لا تُعطى جارفس أي صلاحية فعل قبل أن يكون هناك نسخ احتياطي يعمل ويُختبر استرجاعه.
+Lezrag gets no permission to act until a backup is running and a restore has been tested.
 
-1. جهّز قرص اللابتوب كمساحة تخزين في Proxmox (NFS أو SMB من الماك، أو قرص USB على السيرفر).
-2. أنشئ مهمة `vzdump` يومية لكل الحاويات بوضع `snapshot` وضغط `zstd`، مع الاحتفاظ بآخر 7 نسخ.
-3. استرجع حاوية واحدة تجريبياً إلى رقم جديد وتأكد أنها تعمل، ثم احذفها.
-4. أضف إلى المراقب فحص «آخر نسخة احتياطية أقدم من 26 ساعة» (الأداة جاهزة للإضافة في `monitor.py`).
+1. Set up the laptop's disk as Proxmox storage (NFS or SMB from the Mac, or a USB disk on the server).
+2. Create a daily `vzdump` job for every container in `snapshot` mode with `zstd` compression, keeping the last 7.
+3. Restore one container to a new ID as a test, check that it works, then delete it.
+4. Add a "last backup older than 26 hours" check to the monitor (ready to add in `monitor.py`).
 
-**معيار الإنجاز:** نسخة لكل حاوية عمرها أقل من يوم، واسترجاع تجريبي ناجح.
+**Done when:** every container has a backup less than a day old, and a test restore has succeeded.
 
-## المرحلة 1: يقرأ وينبّه فقط (منفّذة)
+## Phase 1: read and alert only (done)
 
-| المكوّن | الملف | ما يفعله |
+| Component | File | What it does |
 | --- | --- | --- |
-| المراقب | `jarvis/monitor.py` | كل دقيقة: الرام والقرص والحمل، الحاويات المتوقفة رغم `onboot`، امتلاء الحاويات، التخزين، المنافذ، المهام الفاشلة، إعادة تشغيل السيرفر، وتوقف Proxmox API |
-| التنبيهات | `jarvis/notify.py` | ترسل عند تغيّر الحالة فقط (عطل ثم تعافٍ)، وتذكير كل 6 ساعات ما دام العطل قائماً |
-| الملخص الصباحي | `monitor.summary()` | كل يوم 07:00 بتوقيت نواكشوط |
-| أدوات القراءة | `jarvis/tools.py` | 8 أدوات كلها بدرجة `read` |
-| العقل | `jarvis/llm.py`, `jarvis/agent.py` | LiteLLM مع ترتيب احتياطي، وحذف الأسرار من مخرجات الأدوات قبل إرسالها |
-| السجل | `jarvis/db.py` | SQLite: حالة التنبيهات، الأحداث، وكل استدعاء أداة |
+| Monitor | `jarvis/monitor.py` | Every minute: RAM, disk and load, containers stopped although set to `onboot`, full containers, storage, ports, failed tasks, server reboots, and the Proxmox API going down |
+| Alerts | `jarvis/notify.py` | Sent only when the state changes (failure, then recovery), with a reminder every 6 hours while a failure lasts |
+| Morning summary | `monitor.summary()` | Every day at 07:00, Nouakchott time |
+| Read tools | `jarvis/tools.py` | 8 tools, all at the `read` tier |
+| The brain | `jarvis/llm.py`, `jarvis/agent.py` | LiteLLM with a fallback order, and secrets removed from tool output before it is sent |
+| Log | `jarvis/db.py` | SQLite: alert state, events and every tool call |
 
-الصلاحيات في هذه المرحلة:
+Permissions in this phase:
 
-- توكن Proxmox `jarvis@pve!monitor` بدور `PVEAuditor` فقط، فلا يستطيع تغيير أي شيء حتى لو طُلب منه.
-- خادم ntfy يسمح بالقراءة للجميع داخل شبكتك، والنشر بتوكن جارفس فقط.
+- The Proxmox token `jarvis@pve!monitor` has only the `PVEAuditor` role, so it cannot change anything even if asked to.
+- The ntfy server lets anyone on your network read, and only Lezrag's token publish.
 
-**ما يحتاج منك:** ضع مفاتيح Groq وGemini وOpenRouter في `/etc/jarvis/secrets.env` داخل الحاوية 202، واشترك في الموضوع `jarvis` من تطبيق ntfy على هاتفك. التفاصيل في `README.md`.
+**What it needs from you:** put the Groq, Gemini and OpenRouter keys in `/etc/jarvis/secrets.env` inside container
+202, and subscribe to the `jarvis` topic in the ntfy app on your phone. Details are in `README.md`.
 
-**معيار الإنجاز:** تنبيه يصل إلى الهاتف خلال دقيقتين من توقف حاوية، و`jarvis ask` يجيب عن حالة السيرفر من الأدوات.
+**Done when:** an alert reaches the phone within two minutes of a container stopping, and `jarvis ask` answers about
+the server's state from the tools.
 
-## المرحلة 2: الأفعال القابلة للتراجع
+## Phase 2: reversible actions
 
-تبدأ بعد اكتمال المرحلة 0.
+Starts once phase 0 is complete.
 
-1. أنشئ دوراً مخصصاً `JarvisOperator` بالصلاحيات `VM.Audit, VM.PowerMgmt, VM.Snapshot, Datastore.Audit, Sys.Audit` فقط، وتوكناً ثانياً `jarvis@pve!operator` مقيّداً به. التوكن الأول يبقى للمراقب.
-2. أضف إلى `tools.py` بدرجة `reversible`: `start_container`، `stop_container` (shutdown لطيف ثم مهلة)، `reboot_container`، `snapshot_container`.
-3. اجعل كل فعل يكتب في `audit` قبل التنفيذ وبعده، ويرسل إشعار ntfy بما فعله.
-4. ارفع `JARVIS_MAX_TIER=reversible`.
-5. اجعل الحاويات 100 و200 (بيانات حساسة) تأخذ لقطة تلقائياً قبل أي إيقاف.
+1. Create a custom role `JarvisOperator` with only `VM.Audit, VM.PowerMgmt, VM.Snapshot, Datastore.Audit, Sys.Audit`,
+   and a second token `jarvis@pve!operator` limited to it. The first token stays with the monitor.
+2. Add to `tools.py` at the `reversible` tier: `start_container`, `stop_container` (a clean shutdown, then a timeout),
+   `reboot_container` and `snapshot_container`.
+3. Make every action write to `audit` before and after it runs, and send an ntfy notification of what it did.
+4. Raise `JARVIS_MAX_TIER=reversible`.
+5. Make containers 100 and 200 (sensitive data) take an automatic snapshot before any stop.
 
-**معيار الإنجاز:** «أعد تشغيل laravel-app» ينفّذ ويُسجّل ويُرسل إشعاراً، و«احذف laravel-app» يُرفض.
+**Done when:** "restart laravel-app" runs, is logged and sends a notification, and "delete laravel-app" is refused.
 
-## المرحلة 3: الأفعال المدمرة بموافقة
+## Phase 3: destructive actions with approval
 
-1. أضف جدول `approvals` (المعرّف، الأداة، المعاملات، الخطة، الحالة، تاريخ الانتهاء بعد 10 دقائق).
-2. الأداة المدمرة لا تُنفّذ: تُنشئ طلب موافقة وترسل إشعار ntfy فيه زرّا «موافقة» و«رفض» (ntfy `actions` من نوع `http`).
-3. أضف خدمة FastAPI صغيرة تستقبل الضغطة بتوكن لمرة واحدة، ثم تأخذ لقطة، ثم تنفّذ، ثم ترسل النتيجة.
-4. استعمل `interrupt` في LangGraph إن أردت أن تتابع المحادثة بعد الموافقة، أو أبقِ الحلقة الحالية مع حالة في SQLite.
-5. shell الحر يبقى ممنوعاً؛ بدلاً منه أدوات محددة مثل «اقرأ سجل خدمة X في الحاوية Y».
+1. Add an `approvals` table (ID, tool, arguments, plan, state, expiry after 10 minutes).
+2. A destructive tool does not run: it creates an approval request and sends an ntfy notification with Approve and
+   Deny buttons (ntfy `actions` of type `http`).
+3. Add a small FastAPI service that takes the tap with a one-time token, takes a snapshot, runs the action and sends
+   the result.
+4. Use `interrupt` in LangGraph to carry on the conversation after the approval, or keep the current loop with its
+   state in SQLite.
+5. A free shell stays forbidden; instead, specific tools such as "read the log of service X in container Y".
 
-**معيار الإنجاز:** لا يُحذف شيء دون ضغطة زر، والضغطة تنتهي صلاحيتها، وكل حذف يسبقه لقطة.
+**Done when:** nothing is deleted without a tap, the tap expires, and every deletion is preceded by a snapshot.
 
-## المرحلة 4: الذكاء
+## Phase 4: intelligence
 
-1. **ذاكرة السيرفر:** جدول للحاويات والخدمات والمنافذ، يُحدّث تلقائياً من المراقب، وتاريخ كل عطل وكيف حُلّ.
-2. **دفاتر التشغيل:** ملفات Markdown في `/etc/jarvis/runbooks/` تكتبها أنت. جارفس يقترح تعديلاً كـ diff، ولا يُحفظ إلا بموافقتك.
-3. **التشخيص:** عند عطل، يقرأ السجلات ويقارنها بالأعطال السابقة ويرسل اقتراحاً، ولا ينفّذ.
-4. **سبب الانهيارات:** السيرفر أعاد التشغيل بانهيار ثلاث مرات في 3 ديسمبر. أضف أداة تقرأ `journalctl -b -1` ومؤشرات الحرارة والذاكرة.
-5. **الصوت:** Whisper على Groq، مع faster-whisper المحلي احتياطاً.
-6. **مراقبة حدود الاستخدام:** قراءة رؤوس `x-ratelimit-*` والانتقال للمزوّد التالي قبل خطأ 429.
+1. **Server memory:** a table of containers, services and ports, kept up to date by the monitor, with the history of
+   every failure and how it was fixed.
+2. **Runbooks:** Markdown files in `/etc/jarvis/runbooks/` that you write. Lezrag proposes a change as a diff, and
+   nothing is saved without your approval.
+3. **Diagnosis:** on a failure, it reads the logs, compares them with past failures and sends a suggestion, without
+   running anything.
+4. **The cause of crashes:** the server rebooted after a crash three times on 3 December. Add a tool that reads
+   `journalctl -b -1` and the temperature and memory readings.
+5. **Voice:** Whisper on Groq, with a local faster-whisper as a fallback.
+6. **Watching usage limits:** read the `x-ratelimit-*` headers and move to the next provider before a 429 error.
 
-## المرحلة 5: الواجهة
+## Phase 5: the interface
 
-1. API بـ FastAPI مع توكن، تخدم المحادثة والموافقات والحالة.
-2. تطبيق هاتف (أو PWA) يكلّم هذه الـ API عبر Tailscale، ويستقبل الإشعارات من ntfy.
+1. A FastAPI API with a token, serving chat, approvals and status.
+2. A phone app (or PWA) that talks to this API over Tailscale and receives notifications from ntfy.
 
-## حدود معروفة
+## Known limits
 
-- **المراقب يعمل على السيرفر نفسه:** إذا توقف السيرفر كله فلن يصلك تنبيه. الحل في المرحلة 2: نبضة من جارفس كل 5 دقائق إلى خدمة خارجية (مثل healthchecks.io) تنبّهك عند انقطاعها.
-- **ntfy على الشبكة المحلية:** يصل الهاتف إليه من الخارج فقط عبر Tailscale، وهو متوقف حالياً على الماك.
-- **عنوان الحاوية بـ DHCP:** احجز عنوانها في الراوتر حتى لا يتغير رابط الاشتراك في ntfy.
+- **The monitor runs on the server itself:** if the whole server stops, no alert reaches you. The fix, in phase 2: a
+  heartbeat from Lezrag every 5 minutes to an outside service (such as healthchecks.io) that alerts you when it stops.
+- **ntfy on the local network:** the phone reaches it from outside only through Tailscale, which is currently off on
+  the Mac.
+- **The container's address comes from DHCP:** reserve it in the router so the ntfy subscription link doesn't change.

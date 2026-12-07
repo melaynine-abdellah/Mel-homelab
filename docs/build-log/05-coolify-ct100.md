@@ -1,18 +1,20 @@
-# 5. Serveur d'Applications Web (LXC 100 - Coolify PaaS Engine)
+# 5. Web application server (LXC 100, the Coolify PaaS engine)
 
 ![Coolify Self-Hosted PaaS](../assets/logos/coolify_logo.png)
 
-### 1. Conception technique de l'environnement d'hébergement
-* Conteneur **Debian 12 non privilégié** (Unprivileged) pour empêcher toute évasion vers l'hôte physique.
-* Activation des fonctionnalités `nesting=1` et `keyctl=1` indispensables au fonctionnement du démon Docker et du pilote de stockage `overlay2` à l'intérieur d'un conteneur LXC.
-* Déploiement de **Coolify** (alternative open-source à Heroku/Vercel) pour la gestion automatisée des applications via Git (CI/CD) et l'orchestration des bases de données (PostgreSQL, MySQL, Redis, MongoDB).
+### 1. How the hosting environment is designed
+* An **unprivileged Debian 12** container, so nothing can escape to the physical host.
+* The `nesting=1` and `keyctl=1` features turned on: the Docker daemon and the `overlay2` storage driver need them to
+  run inside an LXC container.
+* **Coolify** (an open-source alternative to Heroku/Vercel) deployed to manage applications from Git (CI/CD) and run
+  databases (PostgreSQL, MySQL, Redis, MongoDB).
 
-### 2. Script de déploiement automatisé :
+### 2. Automated deployment script
 ```bash
 #!/bin/bash
 
 # Script : 02_deploy_web_apps_server.sh
-# Rôle   : Provisionnement du conteneur LXC 100 et installation de Coolify
+# Purpose: create LXC container 100 and install Coolify
 
 
 set -e
@@ -20,7 +22,7 @@ set -e
 TEMPLATE=$(pveam list local | grep debian-12 | tail -n 1 | awk '{print $1}')
 STORAGE=$(pvesm status -content rootdir | awk 'NR>1 {print $1; exit}')
 
-echo "==> Création du conteneur LXC 100 (8 Go RAM, 4 cœurs, 80 Go Disque)..."
+echo "==> Creating LXC container 100 (8 GB RAM, 4 cores, 80 GB disk)..."
 pct create 100 "$TEMPLATE" \
   --hostname web-apps \
   --cores 4 \
@@ -33,16 +35,16 @@ pct create 100 "$TEMPLATE" \
   --unprivileged 1 \
   --onboot 1
 
-echo "==> Démarrage du conteneur..."
+echo "==> Starting the container..."
 pct start 100
 sleep 5
 
-echo "==> Installation de Docker et de Coolify..."
+echo "==> Installing Docker and Coolify..."
 pct exec 100 -- bash -c "apt update && apt install -y curl ca-certificates"
 pct exec 100 -- bash -c "curl -fsSL https://cdn.coollabs.io/coolify/install.sh | bash"
 
-echo "==> Adresse IP du serveur d'applications :"
+echo "==> IP address of the application server:"
 pct exec 100 -- ip -4 addr show eth0 | grep inet | awk '{print $2}' | cut -d/ -f1
 ```
 
-* **Accès au tableau de bord :** `http://192.168.100.49:8000` (sélectionner `This machine` lors de l'onboarding initial).
+* **The dashboard:** `http://CT100_IP:8000` (choose `This machine` during the first onboarding).

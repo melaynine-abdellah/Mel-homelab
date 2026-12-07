@@ -1,27 +1,27 @@
-# 1. Architecture Globale du Système (System Architecture)
+# 1. Overall system architecture
 
 ```mermaid
 flowchart TD
-    subgraph ExternalClients["Clients Externes Sécurisés (Remote Access)"]
-        Client["Appareils personnels (Smartphone / Ordinateur portable)\nPartout dans le monde (4G/5G / Wi-Fi distant)"]
+    subgraph ExternalClients["Secure outside clients (remote access)"]
+        Client["Personal devices (smartphone / laptop)\nAnywhere in the world (4G/5G / remote Wi-Fi)"]
     end
 
-    subgraph SecureMesh["Tunnel de Chiffrement Militaire (Zero Open Ports)"]
-        TailscaleMesh["Réseau Maillé Tailscale (Protocole WireGuard)\n- Aucun port ouvert sur le routeur domestique\n- Routage de sous-réseau (Subnet Route) 192.168.100.0/24 avec MASQUERADE"]
+    subgraph SecureMesh["Encrypted tunnel (zero open ports)"]
+        TailscaleMesh["Tailscale mesh network (WireGuard protocol)\n- No port open on the home router\n- Subnet route LAN_SUBNET with MASQUERADE"]
     end
 
-    subgraph HostLayer["Couche Hôte Physique (Proxmox VE 9.x Bare-Metal)"]
-        HostNode["Nœud Hôte : mel (IP : 192.168.100.42:8006)\n- Système de fichiers : ext4 (Protection des performances du disque mécanique HDD)\n- Allocation mémoire : 20 Go de RAM distribués par conteneur"]
+    subgraph HostLayer["Physical host layer (Proxmox VE 9.x, bare metal)"]
+        HostNode["Host node: mel (HOST_IP:8006)\n- File system: ext4 (protects the mechanical HDD's performance)\n- Memory: 20 GB of RAM shared out per container"]
     end
 
-    subgraph ContainerLayer["Serveurs Virtuels Isolés (Conteneurs LXC non privilégiés)"]
-        LXC100["LXC 100 : Plateforme d'Applications Web (Coolify PaaS)\n- IP : 192.168.100.49:8000\n- Ressources : 8 Go RAM | 4 cœurs vCPU | 80 Go Disque\n- Rôle : Hébergement CI/CD (Node.js, Python, Laravel, bases de données)"]
-        LXC200["LXC 200 : Serveur de Stockage Centralisé\n- IP : 192.168.100.50\n- Ressources : 3 Go RAM | 2 cœurs vCPU | 600 Go Disque\n- MinIO S3 API (:9000) & Console (:9001)\n- FileBrowser Web (:8080) pour les fichiers personnels"]
+    subgraph ContainerLayer["Isolated virtual servers (unprivileged LXC containers)"]
+        LXC100["LXC 100: web application platform (Coolify PaaS)\n- CT100_IP:8000\n- Resources: 8 GB RAM | 4 vCPU cores | 80 GB disk\n- Role: CI/CD hosting (Node.js, Python, Laravel, databases)"]
+        LXC200["LXC 200: central storage server\n- CT200_IP\n- Resources: 3 GB RAM | 2 vCPU cores | 600 GB disk\n- MinIO S3 API (:9000) and console (:9001)\n- FileBrowser web (:8080) for personal files"]
     end
 
     ExternalClients ==> SecureMesh
     SecureMesh ==> HostLayer
     HostLayer --> LXC100
     HostLayer --> LXC200
-    LXC100 -- "Téléversement et persistance des médias via S3 API (:9000)" --> LXC200
+    LXC100 -- "Media uploads and storage through the S3 API (:9000)" --> LXC200
 ```

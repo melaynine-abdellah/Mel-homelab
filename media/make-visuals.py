@@ -247,7 +247,7 @@ header(p, "Architecture", "Four isolated servers on one Proxmox host",
 p += node(0, 140, 210, 130, "Visitors", ["The public apps only", "", "HTTPS, rate-limited"])
 p += node(0, 360, 210, 150, "Owner", ["Phone or laptop,", "anywhere", "", "Tailscale (WireGuard)", "full management"])
 p.append(f'<rect class="ln" x="250" y="110" width="950" height="460" rx="14" fill="none" stroke-width="1" stroke-dasharray="4 4"/>')
-p.append(t(274, 140, "PROXMOX VE HOST · mel · 192.168.100.42", 12, "mu", 600, spacing=2))
+p.append(t(274, 140, "PROXMOX VE HOST · mel", 12, "mu", 600, spacing=2))
 cx = 274
 for c in ["Tailscale subnet router", "host_helper: forced-command SSH", "lezrag-hw: power + temps", "lezrag-netd: traffic"]:
     parts, w = chip(cx, 154, c)

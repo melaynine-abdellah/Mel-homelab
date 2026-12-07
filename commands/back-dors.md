@@ -1,4 +1,4 @@
-# back-dors (CT 200, 192.168.100.50)
+# back-dors (CT 200, CT200_IP)
 # The apps' data: MariaDB 3306, PostgreSQL 15 on 5432, Redis 6379, FileBrowser 8080. All reachable from the LAN.
 # Passwords: /root/credentials.txt (don't paste them into chats or commands that stay in history).
 # Use: cmds (everything) · cmds <word> (search, e.g. cmds dump) · cmds -l (sections). Ask Lezrag only what needs thinking.
@@ -7,7 +7,7 @@
 
 mariadb
     The SQL shell as root (root logs in through the local socket, no password). quit or Ctrl+D leaves.
-    From another machine: mariadb -h 192.168.100.50 -u <user> -p
+    From another machine: mariadb -h CT200_IP -u <user> -p
 
 mariadb -e "SHOW DATABASES;"
     Run one statement without opening the shell. -D <db> picks a database.
@@ -35,7 +35,7 @@ mariadb app < app.sql
 
 su - postgres -c psql
     The SQL shell as the postgres superuser. \q leaves.
-    From another machine: psql -h 192.168.100.50 -U <user> -d <db>
+    From another machine: psql -h CT200_IP -U <user> -d <db>
 
 \l   \c app   \dt   \d users   \du   \x
     Inside psql: list databases, connect to one, list tables, describe a table, list users,
@@ -87,7 +87,7 @@ CONFIG GET maxmemory ; BGSAVE
 ## FileBrowser, port 8080
 
 systemctl status filebrowser ; systemctl restart filebrowser
-    The web file manager: http://192.168.100.50:8080
+    The web file manager: http://CT200_IP:8080
 
 ls -lah /srv/storage/personal
     The files it shares. Its settings and users are in /srv/storage/filebrowser.db.

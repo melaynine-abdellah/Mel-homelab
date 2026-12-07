@@ -1,6 +1,6 @@
-# mel: the Proxmox host (192.168.100.42)
+# mel: the Proxmox host (HOST_IP)
 # Runs the four containers. Proxmox VE 9.2 on Debian 13, i5-6500 (4 cores), 19 GB RAM, one 1 TB hard disk (sda).
-# Web UI: https://192.168.100.42:8006   Containers: 100 commercial-apps .49, 200 back-dors .50, 201 study-lab .52, 202 lezrag .53
+# Web UI: https://HOST_IP:8006   Containers: 100 commercial-apps, 200 back-dors, 201 study-lab, 202 lezrag
 # Use: cmds (everything) · cmds <word> (search, e.g. cmds backup) · cmds -l (sections). Ask Lezrag only what needs thinking.
 
 ## Containers (pct)
@@ -118,7 +118,7 @@ last -x reboot | head
 ## Network (host)
 
 ip -br a
-    vmbr0 is the bridge the containers sit on (192.168.100.42); nic0 is the network card under it.
+    vmbr0 is the bridge the containers sit on (HOST_IP); nic0 is the network card under it.
 
 cat /etc/network/interfaces ; ifreload -a
     The network config; ifreload -a applies a change without rebooting.
@@ -128,7 +128,7 @@ tailscale status ; tailscale ip -4
     Tailscale: the devices, and this server's Tailscale address (for reaching it from outside home).
 
 tcpdump -i vmbr0 -nn port 53
-    Watch live traffic, here DNS. -c 50 stops after 50 packets; host 192.168.100.53 keeps one machine.
+    Watch live traffic, here DNS. -c 50 stops after 50 packets; host CT202_IP keeps one machine.
 
 pve-firewall status
     Whether the Proxmox firewall is running.

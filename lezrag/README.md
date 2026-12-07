@@ -1,62 +1,81 @@
-# جارفس
+# Lezrag
 
-جارفس يعمل في الحاوية **202** (`jarvis`، العنوان `192.168.100.53`). يراقب السيرفر كل دقيقة، وينبّهك على ntfy، ويجيب عن أسئلتك، وينفّذ أفعالاً محددة بصلاحيات مقسّمة. الخطة والتصميم في [PLAN.md](PLAN.md).
+Lezrag runs in container **202** (`lezrag`, formerly `jarvis`, address `CT202_IP`). It watches the server every
+minute, alerts you through ntfy, answers your questions and carries out specific actions under split permissions. The
+plan and the design are in [PLAN.md](PLAN.md). The code and the command keep the project's first name, `jarvis`.
 
-> **للجلسة التالية:** ابدأ بـ [HANDOVER.md](HANDOVER.md) (الحالة والأوامر والقواعد)، ثم [SYSTEM_DESIGN.md](SYSTEM_DESIGN.md) (البنية وأسباب القرارات).
+> **Addresses:** `CT202_IP` stands for this container's address on the home network, and `HOST_IP` for the
+> Proxmox host's.
 
-| الدرجة | أمثلة | ما يحدث |
+> **For the next session:** start with [HANDOVER.md](HANDOVER.md) (state, commands and rules), then
+> [SYSTEM_DESIGN.md](SYSTEM_DESIGN.md) (architecture and the reasons behind each decision).
+
+<img src="../docs/assets/lezrag-tiers.svg" alt="Animated: a read request runs straight away; a reversible one runs and sends a notification; a destructive one waits for Approve, takes a snapshot, then runs" width="100%">
+
+| Tier | Examples | What happens |
 | --- | --- | --- |
-| قراءة | الحالة، السجلات، Coolify، التاريخ | ينفّذ مباشرة |
-| قابل للتراجع | إعادة تشغيل، إيقاف، لقطة، إعادة نشر تطبيق Coolify | ينفّذ ويرسل لك إشعاراً بما فعل |
-| مدمر | إيقاف قسري، استرجاع لقطة، حذف لقطة، تعديل دفتر تشغيل | يرسل لك طلباً بزرّي موافقة/رفض، ثم لقطة تلقائية، ثم التنفيذ |
+| Read | Status, logs, Coolify, history | Runs straight away |
+| Reversible | Restart, stop, snapshot, redeploy a Coolify app | Runs, then sends you a notification of what it did |
+| Destructive | Force stop, restore a snapshot, delete a snapshot, edit a runbook | Sends you a request with Approve / Deny buttons, then takes an automatic snapshot, then runs |
 
-جارفس لا يتصرف أبداً في حاويته (202)، ولا يملك أداة تحذف حاوية.
+Lezrag never acts on its own container (202) and has no tool that deletes a container.
 
-## ما يحتاج منك
+## What it needs from you
 
-1. **مفاتيح LLM** (للمحادثة والتشخيص والصوت) و**توكن Coolify**:
+1. **LLM keys** (for chat, diagnosis and voice) and a **Coolify token**:
 
    ```bash
    ssh -t mel "pct exec 202 -- nano /etc/jarvis/secrets.env"
    ```
 
-   املأ `GROQ_API_KEY` على الأقل، ثم `GEMINI_API_KEY` و`OPENROUTER_API_KEY`. توكن Coolify تنشئه من Coolify ‹ Keys & Tokens ‹ API tokens بصلاحيتي read وdeploy، وتضعه في `COOLIFY_TOKEN`. بعد الحفظ: `ssh mel pct exec 202 -- systemctl restart jarvis-api`.
+   Fill in `GROQ_API_KEY` at least, then `GEMINI_API_KEY` and `OPENROUTER_API_KEY`. Create the Coolify token in
+   Coolify › Keys & Tokens › API tokens with the read and deploy permissions, and put it in `COOLIFY_TOKEN`. After
+   saving: `ssh mel pct exec 202 -- systemctl restart jarvis-api`.
 
-2. **ntfy على الهاتف:** اشترك في الموضوع `jarvis` على الخادم `http://192.168.100.53`. أزرار الموافقة تتصل بـ `http://192.168.100.53:8080`، فيجب أن يكون الهاتف على شبكة البيت أو على Tailscale.
+2. **ntfy on the phone:** subscribe to the `jarvis` topic on the server `http://CT202_IP`. The approval buttons
+   call `http://CT202_IP:8080`, so the phone must be on the home network or on Tailscale.
 
-3. **واجهة الويب:** افتح `http://192.168.100.53:8080` من المتصفح. تطلب رمز الدخول مرة واحدة، وهو في `JARVIS_API_TOKEN` داخل ملف الأسرار. شرحها في القسم التالي.
+3. **The web console:** open `http://CT202_IP:8080` in a browser. It asks for the access token once; the token is
+   `JARVIS_API_TOKEN` in the secrets file. The next section describes it.
 
-## واجهة الويب
+## The web console
 
-تتبع شكل تطبيق الهاتف وحركاته.
+It follows the look and motion of the phone app.
 
-- **عند الفتح:** شاشة بداية فيها الشعار يفرقع بأصابعه وخط يمتلئ. تبقى 3 ثوانٍ على الأقل حتى يرد السيرفر، ثم تدخل الأزرار واحداً بعد الآخر. تظهر أيضاً إذا رجعت إلى الصفحة بعد أكثر من دقيقتين في تبويب آخر.
-- **الرئيسية:**
-  - **الرسم:** رسم السيرفر يملأ الصفحة، ويظهر بخط مضيء يبدأ من السيرفر المركزي ويتوسع حتى حواف الأرضية. فوق كل مبنى بطاقة بأرقامه.
-  - **في الأعلى:** أرقام المعالج والذاكرة والقرص والاستهلاك بالواط.
-  - **تحت الرسم:** ملخص الخدمات والتنبيهات والموافقات والتخزين، ثم معلومات السيرفر ورسمان بيانيان لحمل المعالج وللطاقة والحرارة في آخر ساعة.
-- **الضغط على مبنى** (السيرفر المركزي، وحدة الطاقة، الراوتر، أو أي حاوية):
-  - تقترب الكاميرا منه وتختفي بقية الرئيسية، ثم تظهر صفحته مكانها مع تبويبات للتنقل بين المباني.
-  - للرجوع: زر "← الرئيسية"، أو مفتاح Esc، أو زر الرجوع في المتصفح.
-- **التكبير والتحريك:** أزرار + و− والملاءمة أسفل يمين الرسم، أو قرص لوحة اللمس (أو Ctrl مع عجلة الماوس). عند التكبير تسحب الرسم لتحريكه.
-- **التنقل:** شريط عائم أسفل الشاشة فيه زر لكل صفحة (الرئيسية، المحادثة، مباشر، الحاويات، التنبيهات، الطرفية)، واسمه يظهر عند مرور الماوس. في آخره حالة الاتصال وزر اللغة وزر الخروج.
-- **أثناء التحميل:** أشكال رمادية متحركة مكان كل جزء حتى تصل بياناته.
+- **On opening:** a splash screen where the logo snaps its fingers and a line fills up. It stays at least 3 seconds,
+  until the server answers, then the buttons come in one after another. It also shows when you come back to the page
+  after more than two minutes in another tab.
+- **Home:**
+  - **The drawing:** the server drawing fills the page and appears as a glowing line that starts at the central
+    server and spreads to the edges of the floor. Each building has a card with its figures above it.
+  - **At the top:** CPU, memory, disk and power draw in watts.
+  - **Below the drawing:** a summary of services, alerts, approvals and storage, then the server's details and two
+    charts of CPU load, and of power and temperature, over the last hour.
+- **Tapping a building** (the central server, the power unit, the router or any container):
+  - The camera moves in on it and the rest of the home page fades out, then its page appears in place, with tabs to
+    move between buildings.
+  - To go back: the "← Home" button, the Esc key or the browser's back button.
+- **Zoom and pan:** the +, − and fit buttons at the bottom right of the drawing, or a trackpad pinch (or Ctrl with the
+  mouse wheel). Once zoomed in, drag the drawing to move it.
+- **Navigation:** a floating dock at the bottom with a button for each page (Home, Chat, Live, Containers, Alerts,
+  Terminal); its name shows on hover. At its end: the connection state, the language button and the sign-out button.
+- **While loading:** grey animated shapes stand in for each part until its data arrives.
 
-## الأوامر (داخل الحاوية 202)
+## Commands (inside container 202)
 
-| الأمر | ما يفعله |
+| Command | What it does |
 | --- | --- |
-| `jarvis chat` / `jarvis ask "..."` | محادثة / سؤال واحد |
-| `jarvis status` | الحالة من الأدوات مباشرة، بلا LLM |
-| `jarvis tools` | الأدوات ودرجاتها |
-| `jarvis approvals` | طلبات الموافقة الأخيرة |
-| `jarvis diagnose svc.minio "MinIO لا يرد"` | تشخيص الآن |
-| `jarvis monitor -v` / `jarvis summary` | دورة مراقبة / ملخص الصباح الآن |
-| `jarvis test-notify` | إشعار تجريبي |
-| `jarvis dataset stats` / `jarvis dataset export` | بيانات تدريب النموذج المحلي: إحصاءات / تصدير محجوب |
-| `jarvis rate last 1` | تقييم آخر إجابة (1 جيدة، ‎-1 سيئة، 0 إلغاء) |
+| `jarvis chat` / `jarvis ask "..."` | A conversation / a single question |
+| `jarvis status` | The state straight from the tools, without an LLM |
+| `jarvis tools` | The tools and their tiers |
+| `jarvis approvals` | Recent approval requests |
+| `jarvis diagnose svc.minio "MinIO is not answering"` | Diagnose now |
+| `jarvis monitor -v` / `jarvis summary` | One monitoring cycle / the morning summary, now |
+| `jarvis test-notify` | A test notification |
+| `jarvis dataset stats` / `jarvis dataset export` | Training data for the local model: statistics / a redacted export |
+| `jarvis rate last 1` | Rate the last answer (1 good, -1 bad, 0 clears) |
 
-## MCP من أي عميل
+## MCP from any client
 
 ```bash
 ssh mel pct exec 202 -- /usr/local/bin/jarvis mcp proxmox
@@ -66,23 +85,24 @@ ssh mel pct exec 202 -- /usr/local/bin/jarvis mcp proxmox
 ssh mel pct exec 202 -- /usr/local/bin/jarvis mcp coolify
 ```
 
-كلاهما خادم MCP على stdio بنفس قواعد الصلاحيات والموافقة والسجل.
+Both are MCP servers on stdio, with the same permission, approval and logging rules.
 
-## الملفات على الحاوية
+## Files in the container
 
-| المسار | المحتوى |
+| Path | Contents |
 | --- | --- |
-| `/etc/jarvis/jarvis.env` | الإعدادات: الحدود، الخدمات، النماذج، `JARVIS_MAX_TIER` |
-| `/etc/jarvis/secrets.env` | الأسرار (640 root:jarvis) |
-| `/etc/jarvis/runbooks/` | دفاتر التشغيل (أنت تكتبها) |
-| `/var/lib/jarvis/jarvis.db` | التنبيهات، الأحداث، الموافقات، الحقائق، وسجل كل استدعاء أداة |
+| `/etc/jarvis/jarvis.env` | Settings: limits, services, models, `JARVIS_MAX_TIER` |
+| `/etc/jarvis/secrets.env` | Secrets (640 root:jarvis) |
+| `/etc/jarvis/runbooks/` | Runbooks (you write them) |
+| `/var/lib/jarvis/jarvis.db` | Alerts, events, approvals, facts, and a log of every tool call |
 
-السجلات: `journalctl -u jarvis-api -n 50` و`journalctl -u jarvis-monitor -n 50`. على المضيف، كل استدعاء للسكربت المقيّد يُسجّل: `journalctl -t jarvis-host-helper`.
+Logs: `journalctl -u jarvis-api -n 50` and `journalctl -u jarvis-monitor -n 50`. On the host, every call to the
+restricted script is logged: `journalctl -t jarvis-host-helper`.
 
-## التحديث
+## Updating
 
 ```bash
 ./deploy/deploy.sh
 ```
 
-يعيد النشر من الماك، ولا يمسّ الأسرار ولا القيم الموجودة.
+It redeploys from the Mac and leaves the secrets and existing values untouched.

@@ -1,23 +1,24 @@
-# 7. Accès Distant Sécurisé 24/7 (Tailscale Subnet Routing)
+# 7. Secure remote access, 24/7 (Tailscale subnet routing)
 
 ![Tailscale Secure Networking](../assets/logos/tailscale_logo.png)
 
-Pour accéder à vos conteneurs depuis n'importe quel réseau externe sans exposer le routeur domestique à des scans de ports malveillants :
+To reach the containers from any outside network without exposing the home router to malicious port scans:
 
 ```bash
-# 1. Activation du routage IPv4 au niveau du noyau Linux
+# 1. Turn on IPv4 forwarding in the Linux kernel
 echo 'net.ipv4.ip_forward = 1' | tee -a /etc/sysctl.d/99-tailscale.conf
 sysctl -p /etc/sysctl.d/99-tailscale.conf
 
-# 2. Installation du client officiel Tailscale
+# 2. Install the official Tailscale client
 curl -fsSL https://tailscale.com/install.sh | sh
 
-# 3. Annonce du sous-réseau interne des serveurs
-tailscale up --advertise-routes=192.168.100.0/24
+# 3. Advertise the servers' internal subnet
+tailscale up --advertise-routes=LAN_SUBNET
 
-# 4. Règle NAT MASQUERADE et persistance permanente après redémarrage
+# 4. NAT MASQUERADE rule, kept after reboots
 iptables -t nat -A POSTROUTING -o vmbr0 -j MASQUERADE
 apt install -y iptables-persistent && netfilter-persistent save
 ```
 
-* **Validation administrative :** Se connecter à la console [Tailscale Admin](https://login.tailscale.com/admin/machines) ➔ cliquer sur les trois points `...` en regard de `mel` ➔ **Edit route settings** ➔ cocher et valider **`192.168.100.0/24`** (Approved).
+* **Approve it in the admin console:** sign in to the [Tailscale admin console](https://login.tailscale.com/admin/machines)
+  ➔ click the three dots `...` next to `mel` ➔ **Edit route settings** ➔ tick and approve **`LAN_SUBNET`** (Approved).

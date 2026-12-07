@@ -10,7 +10,7 @@ flowchart TB
         U[Visitors] -->|DuckDNS| R
         CF[Cloudflare Tunnel<br/>waiting for the token] -.-> N
     end
-    subgraph Home["Home network 192.168.100.0/24"]
+    subgraph Home["Home network LAN_SUBNET"]
         R[Router] --> H
         P[Owner's phone<br/>com.mel.jarvis app] -->|LAN or Tailscale| L
         subgraph H["Proxmox host .42 (i5-6500, 4 cores)"]
