@@ -78,7 +78,7 @@ through a Tailscale (WireGuard) mesh.
 | 201 | `study-lab` | A sandbox for learning: Docker, nginx, PHP 8.2, Node 18, Python 3.11, with databases on localhost only. |
 | 202 | `lezrag` | Lezrag: its API and web console, the minute-by-minute monitor, home DNS, push notifications and the audit log. |
 
-**On the host:** a Tailscale subnet router, `host_helper` (the agent's only, narrow way in, every call named and logged), `lezrag-hw` (power from RAPL counters, temperatures, cooling profiles) and `lezrag-netd` (traffic and devices on the network).
+**On the host:** a Tailscale subnet router, `host_helper` (the agent's only way in: a forced-command SSH key, every case named and logged), `lezrag-hw` (power from RAPL counters, temperatures, cooling profiles) and `lezrag-netd` (traffic and devices on the network).
 
 **Single source of truth:** each container's Proxmox tags and Notes describe it, so a new server appears in the app with its kind and description without any code change.
 
@@ -107,7 +107,7 @@ phone, so only text reaches the server. Anything it wants to run still needs the
 | Three permission tiers (read, reversible, destructive) under a hard ceiling | A model's mistake must not destroy anything: destructive actions need a human press. |
 | A snapshot before every destructive action | Rolling back stays cheap. |
 | Two Proxmox API tokens: an auditor and a limited operator role | Least privilege: the agent can't go beyond its role, even if asked. |
-| The host is reached only through `host_helper` | No free shell on the host; every call is named, limited and logged. |
+| The host is reached only through `host_helper` | No free shell on the host; every call is named, limited and logged in journald. |
 | Lezrag never acts on its own container and has no tool that deletes one | It can't destroy itself or the data. |
 | The monitor runs without an LLM | Alerts keep working when quotas run out or the internet is down. |
 | Notify on a change of state only, plus a reminder every 6 hours | No notification flood. |
@@ -180,12 +180,16 @@ The full diagnosis of each one is in the [troubleshooting post-mortem](docs/buil
     <td><a href="docs/build-log/"><b>docs/build-log/</b></a><br>The original build, step by step, in French: BIOS, install, post-install script, Coolify, storage, Tailscale, incidents, references.</td>
   </tr>
   <tr>
+    <td align="center"><img src="docs/assets/icons/terminal.svg" width="30"></td>
+    <td><a href="commands/"><b>commands/</b></a><br>The command guide installed on every server, read there with <code>cmds</code> (<code>cmds &lt;word&gt;</code> searches it). <code>./deploy.sh</code> installs it over SSH.</td>
+  </tr>
+  <tr>
     <td align="center"><img src="docs/assets/icons/brain.svg" width="30"></td>
-    <td><a href="lezrag/"><b>lezrag/</b></a><br>Lezrag's full source: the agent and its API (<a href="lezrag/jarvis/">Python, FastAPI</a>), the web console (<a href="lezrag/jarvis/web/">plain JS</a>), the <a href="lezrag/android/">Android app</a> (Kotlin, Jetpack Compose), and the <a href="lezrag/finetune/">fine-tuning notebook</a>. Its internal name in the code is still <code>jarvis</code>. Addresses, users and host names in it are placeholders (<code>pve.lan</code>, <code>lezrag.lan</code>…); the install scripts and operating notes are kept private.</td>
+    <td><a href="lezrag/"><b>lezrag/</b></a><br>Lezrag's full source: the agent and its API (<a href="lezrag/jarvis/">Python, FastAPI</a>), the web console (<a href="lezrag/jarvis/web/">plain JS</a>), the <a href="lezrag/android/">Android app</a> (Kotlin, Jetpack Compose), the <a href="lezrag/deploy/">install and host scripts</a>, and the <a href="lezrag/finetune/">fine-tuning notebook</a>. Its internal name in the code is still <code>jarvis</code>. The built app is in the <a href="https://github.com/melaynine-abdellah/Mel-homelab/releases/tag/lezrag-v1.0">releases</a>.</td>
   </tr>
   <tr>
     <td align="center"><img src="docs/assets/icons/camera.svg" width="30"></td>
-    <td><a href="media/"><b>media/</b></a><br>The scripts that draw this page's images and frame the phone videos, and the videos.</td>
+    <td><a href="media/"><b>media/</b></a><br>The scripts that record the video tour and draw this page's images, and the videos.</td>
   </tr>
 </table>
 
@@ -193,14 +197,37 @@ The full diagnosis of each one is in the [troubleshooting post-mortem](docs/buil
 
 ## <img src="docs/assets/icons/camera.svg" width="26" align="top"> Recording the videos
 
-The web tour was recorded with Playwright in a headless Chromium, frame by frame, at 1080p. The phone videos were
-recorded with `adb shell screenrecord` while a script tapped through read-only screens, then framed by
-[`frame-phone.sh`](media/frame-phone.sh) and [`phone-frame.mjs`](media/phone-frame.mjs).
+The tour is recorded with Playwright in a headless Chromium, captured frame by frame and encoded to H.264 at 1080p.
+A drawn cursor glides between targets, and [`sensitive.mjs`](media/sensitive.mjs) blurs public and Tailscale IPs,
+e-mails, MAC addresses and anything that looks like a key before the frame is taken.
+
+```bash
+cd media
+npm install && npx playwright install chromium
+node login.mjs          # sign in by hand in the window, then close it
+node rec-proxmox.mjs    # -> videos/proxmox.mp4
+node rec-coolify.mjs    # -> videos/coolify.mp4
+```
+
+Lezrag is recorded through [`lezrag-proxy.mjs`](media/lezrag-proxy.mjs), a local proxy that adds the API token on
+the Mac (read over SSH, never printed) and forwards read requests only, so the token never goes into a browser
+and the recording can't change anything:
+
+```bash
+JV_TOKEN=$(ssh mel "pct exec 202 -- sh -c 'grep ^JARVIS_API_TOKEN= /etc/jarvis/secrets.env | cut -d= -f2-'") node lezrag-proxy.mjs
+node rec-lezrag.mjs     # in another terminal
+```
+
+The phone videos are recorded with `adb shell screenrecord` while a script taps through the app (read-only
+screens and commands only), then cut and encoded with ffmpeg; the app drawer is blurred except for Lezrag's icon,
+and screens that show MAC addresses are cut out. [`frame-phone.sh`](media/frame-phone.sh) then puts each one in a
+phone frame drawn by [`phone-frame.mjs`](media/phone-frame.mjs).
 
 The images on this page are drawn by [`make-visuals.py`](media/make-visuals.py) and checked with `node render.mjs <file.svg>`.
 
 ## <img src="docs/assets/icons/lock.svg" width="26" align="top"> Secrets
 
 > [!IMPORTANT]
-> No password, token, key, address or account name is stored in this repository. Secrets stay on the servers or in
-> a password manager and are never sent to a model; addresses and host names in the code are placeholders. Placeholders such as `<VOTRE_MOT_DE_PASSE_SECURISE>` mark where one goes.
+> No password, token or key is stored in this repository. They stay on the servers (for example
+> `/root/credentials.txt` in CT 200 and `/etc/jarvis/secrets.env` in CT 202) or in a password manager, and are
+> never sent to a model. Placeholders such as `<VOTRE_MOT_DE_PASSE_SECURISE>` mark where one goes.

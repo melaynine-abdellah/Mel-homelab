@@ -2,7 +2,7 @@
 
 Une fois Proxmox installé, la gestion s'effectue via un terminal distant :
 ```bash
-ssh root@pve.lan
+ssh root@192.168.100.42
 ```
 
 Ce script configure les dépôts gratuits, désactive les alertes payantes, met à jour le système et télécharge le modèle de conteneur Debian 12 :

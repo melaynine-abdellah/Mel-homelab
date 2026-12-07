@@ -37,7 +37,7 @@ def _list(name: str, default: str = "") -> list[str]:
 
 
 def _services(raw: str) -> list[tuple[str, str, int]]:
-    """"coolify=apps.lan:8000,minio=data.lan:9000" -> [(name, host, port)]"""
+    """"coolify=192.168.100.49:8000,minio=192.168.100.50:9000" -> [(name, host, port)]"""
     out = []
     for item in filter(None, (p.strip() for p in raw.split(","))):
         name, addr = item.split("=", 1)
@@ -103,21 +103,21 @@ def settings() -> Settings:
     models = _list("JARVIS_MODELS")
 
     return Settings(
-        pve_url=env.get("PVE_URL", "https://pve.lan:8006").rstrip("/"),
+        pve_url=env.get("PVE_URL", "https://192.168.100.42:8006").rstrip("/"),
         pve_node=env.get("PVE_NODE", "mel"),
         pve_token_id=env.get("PVE_TOKEN_ID", ""),
         pve_token_secret=env.get("PVE_TOKEN_SECRET", ""),
         pve_operator_token_id=env.get("PVE_OPERATOR_TOKEN_ID", ""),
         pve_operator_token_secret=env.get("PVE_OPERATOR_TOKEN_SECRET", ""),
         pve_verify=verify,
-        coolify_url=env.get("COOLIFY_URL", "http://apps.lan:8000").rstrip("/"),
+        coolify_url=env.get("COOLIFY_URL", "http://192.168.100.49:8000").rstrip("/"),
         coolify_token=env.get("COOLIFY_TOKEN", ""),
-        host_ssh=env.get("JARVIS_HOST_SSH", "helper@pve.lan"),
+        host_ssh=env.get("JARVIS_HOST_SSH", "root@192.168.100.42"),
         host_ssh_key=env.get("JARVIS_HOST_SSH_KEY", "/var/lib/jarvis/.ssh/id_ed25519"),
         ntfy_url=env.get("NTFY_URL", "http://127.0.0.1").rstrip("/"),
         ntfy_topic=env.get("NTFY_TOPIC", "jarvis"),
         ntfy_token=env.get("NTFY_TOKEN", ""),
-        api_public_url=env.get("JARVIS_API_PUBLIC_URL", "http://lezrag.lan:8080").rstrip("/"),
+        api_public_url=env.get("JARVIS_API_PUBLIC_URL", "http://192.168.100.53:8080").rstrip("/"),
         api_token=env.get("JARVIS_API_TOKEN", ""),
         approval_ttl_min=_int("JARVIS_APPROVAL_TTL_MIN", 10),
         db_path=Path(env.get("JARVIS_DB", "/var/lib/jarvis/jarvis.db")),

@@ -249,13 +249,13 @@ fun plain(text: String): String = text
     .trim()
 
 /**
- * Forgiving server address: "lezrag.lan", "lezrag.lan/8080", "http://lezrag.lan/jarvis"
- * all become http://lezrag.lan:8080. The API always listens on 8080 unless a port is given.
+ * Forgiving server address: "192.168.100.53", "192.168.100.53/8080", "http://192.168.100.53/jarvis"
+ * all become http://192.168.100.53:8080. The API always listens on 8080 unless a port is given.
  */
 fun normalizeServer(raw: String): String {
     val s = raw.trim().replace('،', ',').replace(Regex("\\s"), "")
-    if (s.isEmpty()) return "http://lezrag.lan:8080"
-    val m = Regex("^(?:(https?)://)?([^/:]+)(?::(\\d+))?(?:/(\\d+))?").find(s) ?: return "http://lezrag.lan:8080"
+    if (s.isEmpty()) return "http://192.168.100.53:8080"
+    val m = Regex("^(?:(https?)://)?([^/:]+)(?::(\\d+))?(?:/(\\d+))?").find(s) ?: return "http://192.168.100.53:8080"
     val scheme = m.groupValues[1].ifEmpty { "http" }
     val port = m.groupValues[3].ifEmpty { m.groupValues[4] }.ifEmpty { "8080" }
     return "$scheme://${m.groupValues[2]}:$port"

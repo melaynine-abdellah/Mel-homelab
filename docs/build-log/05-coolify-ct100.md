@@ -45,4 +45,4 @@ echo "==> Adresse IP du serveur d'applications :"
 pct exec 100 -- ip -4 addr show eth0 | grep inet | awk '{print $2}' | cut -d/ -f1
 ```
 
-* **Accès au tableau de bord :** `http://apps.lan:8000` (sélectionner `This machine` lors de l'onboarding initial).
+* **Accès au tableau de bord :** `http://192.168.100.49:8000` (sélectionner `This machine` lors de l'onboarding initial).

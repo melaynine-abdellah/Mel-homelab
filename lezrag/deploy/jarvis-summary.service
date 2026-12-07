@@ -1,0 +1,13 @@
+[Unit]
+Description=Jarvis morning summary
+After=network-online.target ntfy.service
+
+[Service]
+Type=oneshot
+User=jarvis
+Group=jarvis
+ExecStart=/opt/jarvis/venv/bin/jarvis summary
+NoNewPrivileges=yes
+ProtectSystem=full
+ProtectHome=yes
+PrivateTmp=yes

@@ -60,7 +60,7 @@ WantedBy=multi-user.target
 EOF
 
 /usr/local/bin/filebrowser config init -d /srv/storage/filebrowser.db
-/usr/local/bin/filebrowser users add <UTILISATEUR> <VOTRE_MOT_DE_PASSE_SECURISE> --perm.admin -d /srv/storage/filebrowser.db
+/usr/local/bin/filebrowser users add admin <VOTRE_MOT_DE_PASSE_SECURISE> --perm.admin -d /srv/storage/filebrowser.db
 systemctl daemon-reload
 systemctl enable --now filebrowser
 
@@ -75,7 +75,7 @@ After=network.target
 
 [Service]
 User=root
-Environment=\"MINIO_ROOT_USER=<UTILISATEUR>\"
+Environment=\"MINIO_ROOT_USER=admin\"
 Environment=\"MINIO_ROOT_PASSWORD=<VOTRE_MOT_DE_PASSE_SECURISE>\"
 ExecStart=/usr/local/bin/minio server /srv/storage/s3-data --address \":9000\" --console-address \":9001\"
 Restart=always
@@ -97,10 +97,10 @@ Vos applications déployées dans Coolify communiquent directement avec le serve
 import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
 
 const s3Client = new S3Client({
-  endpoint: "http://data.lan:9000",
+  endpoint: "http://192.168.100.50:9000",
   region: "us-east-1",
   credentials: {
-    accessKeyId: "<UTILISATEUR>",
+    accessKeyId: "admin",
     secretAccessKey: "<VOTRE_MOT_DE_PASSE_SECURISE>",
   },
   forcePathStyle: true,

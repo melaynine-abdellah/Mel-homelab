@@ -6,7 +6,7 @@
 The same rules apply as for Jarvis's own agent: tools above JARVIS_MAX_TIER are
 hidden and refused, destructive tools only create an approval request, every
 call is audited, and output is redacted. Example client command (from the Mac):
-  ssh <host> pct exec 202 -- /usr/local/bin/jarvis mcp proxmox
+  ssh mel pct exec 202 -- /usr/local/bin/jarvis mcp proxmox
 """
 from __future__ import annotations
 

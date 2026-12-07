@@ -23,17 +23,18 @@
 <text class="mu" x="16" y="464" font-size="13" font-weight="400" text-anchor="start">Tailscale (WireGuard)</text>
 <text class="mu" x="16" y="482" font-size="13" font-weight="400" text-anchor="start">full management</text>
 <rect class="ln" x="250" y="110" width="950" height="460" rx="14" fill="none" stroke-width="1" stroke-dasharray="4 4"/>
-<text class="mu" x="274" y="140" font-size="12" font-weight="600" text-anchor="start" letter-spacing="2">PROXMOX VE HOST · mel</text>
+<text class="mu" x="274" y="140" font-size="12" font-weight="600" text-anchor="start" letter-spacing="2">PROXMOX VE HOST · mel · 192.168.100.42</text>
 <rect class="chip" x="274" y="154" width="175" height="24" rx="12.0" stroke-width="1"/>
 <text class="mu" x="284" y="168" font-size="12" font-weight="500" text-anchor="start">Tailscale subnet router</text>
-<rect class="chip" x="456.56" y="154" width="248" height="24" rx="12.0" stroke-width="1"/>
-<text class="mu" x="466.56" y="168" font-size="12" font-weight="500" text-anchor="start">host_helper: narrow, logged access</text>
-<rect class="chip" x="713.04" y="154" width="181" height="24" rx="12.0" stroke-width="1"/>
-<text class="mu" x="723.04" y="168" font-size="12" font-weight="500" text-anchor="start">lezrag-hw: power + temps</text>
-<rect class="chip" x="902.3199999999999" y="154" width="154" height="24" rx="12.0" stroke-width="1"/>
-<text class="mu" x="912.3199999999999" y="168" font-size="12" font-weight="500" text-anchor="start">lezrag-netd: traffic</text>
+<rect class="chip" x="456.56" y="154" width="228" height="24" rx="12.0" stroke-width="1"/>
+<text class="mu" x="466.56" y="168" font-size="12" font-weight="500" text-anchor="start">host_helper: forced-command SSH</text>
+<rect class="chip" x="692.88" y="154" width="181" height="24" rx="12.0" stroke-width="1"/>
+<text class="mu" x="702.88" y="168" font-size="12" font-weight="500" text-anchor="start">lezrag-hw: power + temps</text>
+<rect class="chip" x="882.1600000000001" y="154" width="154" height="24" rx="12.0" stroke-width="1"/>
+<text class="mu" x="892.1600000000001" y="168" font-size="12" font-weight="500" text-anchor="start">lezrag-netd: traffic</text>
 <rect class="card" x="274" y="200" width="432" height="160" rx="10" stroke-width="1"/>
 <text class="fg" x="292" y="230" font-size="16" font-weight="600" text-anchor="start">CT 100 · commercial-apps</text>
+<text class="mu" x="688" y="230" font-size="13" font-weight="500" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">.49</text>
 <rect class="chip" x="292" y="242" width="45" height="23" rx="11.5" stroke-width="1"/>
 <text class="mu" x="302" y="255" font-size="11" font-weight="500" text-anchor="start">apps</text>
 <text class="mu" x="292" y="296" font-size="14" font-weight="400" text-anchor="start">nginx → Traefik → Coolify apps</text>
@@ -41,6 +42,7 @@
 <text class="mu" x="292" y="336" font-size="14" font-weight="400" text-anchor="start">TLS passed through untouched</text>
 <rect class="card" x="744" y="200" width="432" height="160" rx="10" stroke-width="1"/>
 <text class="fg" x="762" y="230" font-size="16" font-weight="600" text-anchor="start">CT 200 · back-dors</text>
+<text class="mu" x="1158" y="230" font-size="13" font-weight="500" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">.50</text>
 <rect class="chip" x="762" y="242" width="45" height="23" rx="11.5" stroke-width="1"/>
 <text class="mu" x="772" y="255" font-size="11" font-weight="500" text-anchor="start">data</text>
 <text class="mu" x="762" y="296" font-size="14" font-weight="400" text-anchor="start">MariaDB · PostgreSQL · Redis</text>
@@ -48,6 +50,7 @@
 <text class="mu" x="762" y="336" font-size="14" font-weight="400" text-anchor="start">LAN only, never public</text>
 <rect class="card" x="274" y="390" width="432" height="160" rx="10" stroke-width="1"/>
 <text class="fg" x="292" y="420" font-size="16" font-weight="600" text-anchor="start">CT 201 · study-lab</text>
+<text class="mu" x="688" y="420" font-size="13" font-weight="500" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">.52</text>
 <rect class="chip" x="292" y="432" width="38" height="23" rx="11.5" stroke-width="1"/>
 <text class="mu" x="302" y="445" font-size="11" font-weight="500" text-anchor="start">lab</text>
 <text class="mu" x="292" y="486" font-size="14" font-weight="400" text-anchor="start">Docker · nginx · PHP 8.2</text>
@@ -55,6 +58,7 @@
 <text class="mu" x="292" y="526" font-size="14" font-weight="400" text-anchor="start">databases on localhost only</text>
 <rect class="em" x="744" y="390" width="432" height="160" rx="10" stroke-width="1"/>
 <text class="fg" x="762" y="420" font-size="16" font-weight="600" text-anchor="start">CT 202 · lezrag</text>
+<text class="mu" x="1158" y="420" font-size="13" font-weight="500" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">.53</text>
 <rect class="chip" x="762" y="432" width="51" height="23" rx="11.5" stroke-width="1"/>
 <text class="mu" x="772" y="445" font-size="11" font-weight="500" text-anchor="start">agent</text>
 <text class="mu" x="762" y="486" font-size="14" font-weight="400" text-anchor="start">The AI agent: API + web console</text>

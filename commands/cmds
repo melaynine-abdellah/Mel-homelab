@@ -1,0 +1,30 @@
+#!/bin/sh
+# cmds: this server's command guide (/root/COMMANDS.md).
+#   cmds              read the whole guide (q to quit, /word to search)
+#   cmds <word>       only the entries that mention <word>; a matching section title shows its whole section
+#   cmds -l           list the sections
+F=/root/COMMANDS.md
+[ -r "$F" ] || { echo "cmds: no guide at $F" >&2; exit 1; }
+
+if [ $# -eq 0 ]; then
+    if command -v less >/dev/null 2>&1; then exec less -R "$F"; else exec cat "$F"; fi
+fi
+if [ "$1" = "-l" ]; then
+    grep '^## ' "$F" | sed 's/^## /  /'
+    exit 0
+fi
+
+awk -v q="$*" '
+BEGIN { RS = ""; ql = tolower(q); found = 0 }
+/^## / {                      # a section title, on its own paragraph
+    sec = $0; shown = 0
+    whole = index(tolower(sec), ql) > 0
+    next
+}
+/^# / { next }
+whole || index(tolower($0), ql) {
+    if (!shown) { print "\n" sec "\n"; shown = 1 }
+    print $0 "\n"; found = 1
+}
+END { if (!found) { print "cmds: nothing about \"" q "\". Try cmds -l for the sections." > "/dev/stderr"; exit 1 } }
+' "$F"

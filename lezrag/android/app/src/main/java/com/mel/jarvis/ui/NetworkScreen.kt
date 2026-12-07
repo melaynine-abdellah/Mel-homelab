@@ -428,8 +428,8 @@ private fun SitesPart(state: AppState, o: JSONObject?) {
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         if (dns != null && !dns.optBoolean("dns_in_use")) {
             GlassCard(Modifier.fillMaxWidth(), border = C.amber.copy(alpha = 0.5f), padding = PaddingValues(16.dp)) {
-                T(tr("To see the sites every home device visits, set the router's DHCP DNS to lezrag.lan.",
-                    "لرؤية المواقع التي تزورها كل أجهزة المنزل، اجعل DNS في إعدادات DHCP بالراوتر lezrag.lan."), 15)
+                T(tr("To see the sites every home device visits, set the router's DHCP DNS to 192.168.100.53.",
+                    "لرؤية المواقع التي تزورها كل أجهزة المنزل، اجعل DNS في إعدادات DHCP بالراوتر 192.168.100.53."), 15)
             }
         }
         Panel(tr("Sites the home looked up (24 h)", "المواقع التي طُلبت (24 س)")) {

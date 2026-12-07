@@ -82,7 +82,7 @@ fun SettingsScreen(state: AppState) {
                     Field(Icons.Outlined.Dns, tr("Server address", "عنوان الخادم"), server, { server = it }, KeyboardType.Uri)
                     Field(Icons.Outlined.Key, tr("Access token", "رمز الدخول"), token, { token = it }, KeyboardType.Password, secret = true)
                     PrimaryButton(tr("Save and connect", "حفظ واتصال"), null, {
-                        server = server.trim().trimEnd('/').ifBlank { "http://lezrag.lan:8080" }
+                        server = server.trim().trimEnd('/').ifBlank { "http://192.168.100.53:8080" }
                             .let { if (it.startsWith("http")) it else "http://$it" }
                         token = token.trim()
                         p.server = server; p.token = token

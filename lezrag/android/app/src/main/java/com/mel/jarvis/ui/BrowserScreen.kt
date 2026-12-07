@@ -83,7 +83,7 @@ private fun isPrivate(host: String?): Boolean {
     return p[0] == 10 || p[0] == 127 || (p[0] == 192 && p[1] == 168) || (p[0] == 172 && p[1] in 16..31) || (p[0] == 100 && p[1] in 64..127)
 }
 
-/** "apps.lan:8000" → "http://apps.lan:8000" */
+/** "192.168.100.49:8000" → "http://192.168.100.49:8000" */
 fun toUrl(s: String): String {
     val t = s.trim()
     return if (t.isEmpty() || t.contains("://")) t else "http://$t"
@@ -203,7 +203,7 @@ fun BrowserScreen(state: AppState, start: String?) {
                     keyboardActions = KeyboardActions(onGo = { open(address) }),
                     modifier = Modifier.weight(1f),
                     decorationBox = { inner ->
-                        if (address.isEmpty()) T(tr("Address, e.g. apps.lan:8000", "العنوان، مثل apps.lan:8000"), 15, C.sub, maxLines = 1)
+                        if (address.isEmpty()) T(tr("Address, e.g. 192.168.100.49:8000", "العنوان، مثل 192.168.100.49:8000"), 15, C.sub, maxLines = 1)
                         inner()
                     })
             }
@@ -324,7 +324,7 @@ private fun StartPage(state: AppState, modifier: Modifier, open: (String) -> Uni
         SectionTitle(tr("Services", "الخدمات"), tr("open one to check it", "افتح واحدة لفحصها"), Modifier.padding(start = 4.dp, top = 6.dp, bottom = 4.dp))
         svcs.forEach { s -> Link(s.name, s.address, if (s.up) LocalAccent.current else C.red,
             if (s.up) (s.ms?.let { if (it < 1) "<1 ms" else "%.0f ms".format(it) } ?: "") else tr("down", "متوقفة")) { open(s.address) } }
-        Link("Proxmox", "https://pve.lan:8006", LocalAccent.current, tr("server panel", "لوحة السيرفر")) { open("https://pve.lan:8006") }
+        Link("Proxmox", "https://192.168.100.42:8006", LocalAccent.current, tr("server panel", "لوحة السيرفر")) { open("https://192.168.100.42:8006") }
         SectionTitle(tr("Containers", "الحاويات"), tr("their web port 80", "منفذ الويب 80"), Modifier.padding(start = 4.dp, top = 10.dp, bottom = 4.dp))
         cts.filter { it.ip != null }.forEach { c ->
             Link(c.name, c.ip!!, if (c.running) C.sub else C.red, "CT ${c.vmid}") { open(c.ip) }

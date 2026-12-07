@@ -247,9 +247,9 @@ header(p, "Architecture", "Four isolated servers on one Proxmox host",
 p += node(0, 140, 210, 130, "Visitors", ["The public apps only", "", "HTTPS, rate-limited"])
 p += node(0, 360, 210, 150, "Owner", ["Phone or laptop,", "anywhere", "", "Tailscale (WireGuard)", "full management"])
 p.append(f'<rect class="ln" x="250" y="110" width="950" height="460" rx="14" fill="none" stroke-width="1" stroke-dasharray="4 4"/>')
-p.append(t(274, 140, "PROXMOX VE HOST · mel", 12, "mu", 600, spacing=2))
+p.append(t(274, 140, "PROXMOX VE HOST · mel · 192.168.100.42", 12, "mu", 600, spacing=2))
 cx = 274
-for c in ["Tailscale subnet router", "host_helper: narrow, logged access", "lezrag-hw: power + temps", "lezrag-netd: traffic"]:
+for c in ["Tailscale subnet router", "host_helper: forced-command SSH", "lezrag-hw: power + temps", "lezrag-netd: traffic"]:
     parts, w = chip(cx, 154, c)
     p += parts
     cx += w + 8
@@ -260,6 +260,7 @@ cts = [(274, 200, "CT 100 · commercial-apps", ".49", "apps", ["nginx → Traefi
 for x, y, name, ip, tag, lines in cts:
     p.append(box(x, y, 432, 160, "em" if tag == "agent" else "card"))
     p.append(t(x + 18, y + 30, name, 16, "fg", 600))
+    p.append(t(x + 414, y + 30, ip, 13, "mu", 500, "end", mono=True))
     p += chip(x + 18, y + 42, tag, 11)[0]
     for i, ln in enumerate(lines):
         p.append(t(x + 18, y + 96 + i * 20, ln, 14))

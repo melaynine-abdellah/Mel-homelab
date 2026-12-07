@@ -37,19 +37,19 @@ flowchart TD
 
 ### Incident 3 : Fermeture prématurée de la console Shell web (`termproxy` Timeout / exit code 1)
 * **Diagnostic d'ingénierie :** L'interface Web de Proxmox utilise le binaire `/usr/bin/termproxy` pour relier le shell à la bibliothèque JavaScript `xterm.js` via des connexions WebSocket sécurisées (WSS). Face à des certificats SSL auto-signés ou des navigateurs appliquant des politiques strictes de sécurité, la poignée de main WebSocket (Handshake) n'aboutit pas. Au terme du délai d'attente codé en dur (10 secondes), `termproxy` quitte avec le code d'erreur 1.
-* **Correction appliquée :** Utilisation directe du protocole **SSH natif** (`ssh root@pve.lan`), garantissant une session stable, non soumise aux contraintes du navigateur.
+* **Correction appliquée :** Utilisation directe du protocole **SSH natif** (`ssh root@192.168.100.42`), garantissant une session stable, non soumise aux contraintes du navigateur.
 
 ### Incident 4 : Conflit de verrouillage BoltDB et exigence de complexité du mot de passe
 * **Diagnostic d'ingénierie :** Le moteur de base de données intégré à FileBrowser (**BoltDB**) repose sur un fichier unique (`/srv/storage/filebrowser.db`) protégé par un verrou exclusif au niveau système (`flock`). Lorsque le service `systemd` est actif, le fichier est verrouillé. Toute commande CLI tentant de modifier la base subit un blocage d'accès (Timeout). De plus, les versions récentes de FileBrowser intègrent une politique de sécurité refusant les mots de passe de moins de 12 caractères.
 * **Correction appliquée :** Arrêt préventif du démon (`systemctl stop filebrowser`), réinitialisation de la base avec un mot de passe conforme (12 caractères minimum, conservé hors du dépôt), puis réactivation du service.
 
 ### Incident 5 : Échec de chargement des pages via Tailscale (Routage Asymétrique)
-* **Diagnostic d'ingénierie :** Lorsqu'un client externe (ex. smartphone 4G ayant l'IP Tailscale `<tailscale-ip>`) interroge le conteneur `apps.lan` :
+* **Diagnostic d'ingénierie :** Lorsqu'un client externe (ex. smartphone 4G ayant l'IP Tailscale `100.64.1.2`) interroge le conteneur `192.168.100.49` :
   1. Le paquet SYN arrive correctement au conteneur via l'interface `tailscale0` puis `vmbr0`.
-  2. Le conteneur génère la réponse SYN-ACK à destination de l'IP `<tailscale-ip>`. En consultant sa table de routage, il envoie ce paquet à sa passerelle par défaut : la box Internet du domicile (`router.lan`).
+  2. Le conteneur génère la réponse SYN-ACK à destination de l'IP `100.64.1.2`. En consultant sa table de routage, il envoie ce paquet à sa passerelle par défaut : la box Internet du domicile (`192.168.100.1`).
   3. La box Internet ne connaît pas la route vers la plage d'adresses `100.64.0.0/10` et rejette silencieusement le paquet. La poignée de main TCP échoue (Routage asymétrique non routé / RFC 1812).
 * **Correction appliquée :** Ajout d'une règle de traduction d'adresses réseau :
   ```bash
   iptables -t nat -A POSTROUTING -o vmbr0 -j MASQUERADE
   ```
-  Le nœud Proxmox réécrit l'adresse source des paquets entrants avec sa propre adresse locale (`pve.lan`). Le conteneur lui répond directement, et Proxmox retransmet la réponse chiffrée dans le tunnel Tailscale vers le client distant.
+  Le nœud Proxmox réécrit l'adresse source des paquets entrants avec sa propre adresse locale (`192.168.100.42`). Le conteneur lui répond directement, et Proxmox retransmet la réponse chiffrée dans le tunnel Tailscale vers le client distant.

@@ -1,0 +1,7 @@
+# ntfy server for Jarvis. Anyone on the LAN / tailnet can read; only Jarvis's token can publish.
+base-url: "http://__IP__"
+listen-http: ":80"
+cache-file: "/var/cache/ntfy/cache.db"
+cache-duration: "72h"
+auth-file: "/var/lib/ntfy/user.db"
+auth-default-access: "read-only"

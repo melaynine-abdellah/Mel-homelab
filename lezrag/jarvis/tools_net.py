@@ -93,7 +93,7 @@ def labels() -> dict[str, str]:
     with _DB() as conn:
         names = {r["mac"]: r["name"] for r in conn.execute("SELECT mac, name FROM net_names").fetchall()}
         devs = json.loads(db.kv_get(conn, "net.devices") or "[]")
-    out = {"router.lan": t("router", "الراوتر"), "pve.lan": t("Proxmox server", "سيرفر Proxmox")}
+    out = {"192.168.100.1": t("router", "الراوتر"), "192.168.100.42": t("Proxmox server", "سيرفر Proxmox")}
     for d in devs:
         n = names.get(d["mac"]) or d.get("hostname") or (d.get("vendor") or "").split(" ")[0]
         if n and not n.startswith("("):
@@ -276,8 +276,8 @@ def dns_lookups(minutes: int = 60, client: str = "", domain: str = "") -> dict:
         seen = {r[0] for r in conn.execute("SELECT DISTINCT client FROM dns WHERE t > ?", (time.time() - 86400,)).fetchall()}
     active = bool(seen - mine)
     return {"dns_in_use": active,
-            "note": "" if active else t("No device uses the home DNS yet: set the router's DHCP DNS to lezrag.lan.",
-                                        "لا يوجد جهاز يستخدم DNS المنزل بعد: اضبط DNS في DHCP الراوتر على lezrag.lan."),
+            "note": "" if active else t("No device uses the home DNS yet: set the router's DHCP DNS to 192.168.100.53.",
+                                        "لا يوجد جهاز يستخدم DNS المنزل بعد: اضبط DNS في DHCP الراوتر على 192.168.100.53."),
             "lookups": [{"device": _where(r["client"], lab), "ip": r["client"], "domain": r["domain"], "count": r["n"],
                          "last": time.strftime("%m-%d %H:%M", time.localtime(r["last"])), "blocked": bool(r["blocked"])} for r in rows]}
 
@@ -302,7 +302,7 @@ def web_requests(minutes: int = 60, ip: str = "") -> list[dict]:
              "server": _where(r["server"], lab), "method": r["method"], "url": f"{r['host'] or ''}{r['uri'] or ''}",
              "status": r["status"], "type": r["ctype"], "size": r["size"]}
             for r in net("http", _mins(minutes), _ip(ip)) or []
-            if not (r["server"] == "lezrag.lan" and (r["uri"] or "").startswith("/api/"))]   # Lezrag's own API (the app)
+            if not (r["server"] == "192.168.100.53" and (r["uri"] or "").startswith("/api/"))]   # Lezrag's own API (the app)
 
 
 @tool("security_events", "Port scans, failed logins (SSH, Proxmox) and unusually big transfers right now.",
@@ -485,7 +485,7 @@ def unblock_domain(domain: str) -> dict:
 
 # --- the monitor's per-minute checks --------------------------------------------------------------
 
-OWN = {"pve.lan", "lezrag.lan", "router.lan"}
+OWN = {"192.168.100.42", "192.168.100.53", "192.168.100.1"}
 
 
 def checks() -> list:

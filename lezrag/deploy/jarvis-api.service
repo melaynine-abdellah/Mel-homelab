@@ -1,0 +1,20 @@
+[Unit]
+Description=Jarvis API (phone page, approvals, diagnosis worker)
+After=network-online.target ntfy.service
+Wants=network-online.target
+
+[Service]
+User=jarvis
+Group=jarvis
+ExecStart=/opt/jarvis/venv/bin/jarvis api
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+ProtectSystem=full
+ReadWritePaths=/etc/jarvis/runbooks
+ProtectHome=yes
+PrivateTmp=yes
+MemoryMax=600M
+
+[Install]
+WantedBy=multi-user.target

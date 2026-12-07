@@ -1,0 +1,15 @@
+[Unit]
+Description=Jarvis monitor (one pass of checks, no LLM)
+After=network-online.target ntfy.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=jarvis
+Group=jarvis
+ExecStart=/opt/jarvis/venv/bin/jarvis monitor
+TimeoutStartSec=50
+NoNewPrivileges=yes
+ProtectSystem=full
+ProtectHome=yes
+PrivateTmp=yes

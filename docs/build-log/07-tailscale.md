@@ -13,11 +13,11 @@ sysctl -p /etc/sysctl.d/99-tailscale.conf
 curl -fsSL https://tailscale.com/install.sh | sh
 
 # 3. Annonce du sous-réseau interne des serveurs
-tailscale up --advertise-routes=<lan>/24
+tailscale up --advertise-routes=192.168.100.0/24
 
 # 4. Règle NAT MASQUERADE et persistance permanente après redémarrage
 iptables -t nat -A POSTROUTING -o vmbr0 -j MASQUERADE
 apt install -y iptables-persistent && netfilter-persistent save
 ```
 
-* **Validation administrative :** Se connecter à la console [Tailscale Admin](https://login.tailscale.com/admin/machines) ➔ cliquer sur les trois points `...` en regard de `mel` ➔ **Edit route settings** ➔ cocher et valider **`<lan>/24`** (Approved).
+* **Validation administrative :** Se connecter à la console [Tailscale Admin](https://login.tailscale.com/admin/machines) ➔ cliquer sur les trois points `...` en regard de `mel` ➔ **Edit route settings** ➔ cocher et valider **`192.168.100.0/24`** (Approved).
