@@ -39,7 +39,7 @@ through a Tailscale (WireGuard) mesh.
   <tr>
     <td align="center" width="33%"><img src="docs/assets/previews/phone-servers.gif" width="260"><br><b>Servers and CLI</b><br><sub>Opening the app, the server room, a container, the overview, and read-only commands in the terminal</sub><br><a href="media/videos/phone-servers.mp4">▶ Full video · 60 s</a></td>
     <td align="center" width="33%"><img src="docs/assets/previews/phone-lezrag.gif" width="260"><br><b>Lezrag</b><br><sub>Asking the agent for the server's status, then its faults and diagnoses with suggested fixes</sub><br><a href="media/videos/phone-lezrag.mp4">▶ Full video · 50 s</a></td>
-    <td align="center" width="33%"><img src="docs/assets/previews/phone-call.gif" width="260"><br><b>Lezrag calls</b><br><sub>Asked to call, it rings the phone, then talks and listens by voice (the video has no sound)</sub><br><a href="media/videos/phone-call.mp4">▶ Full video · 52 s</a></td>
+    <td align="center" width="33%"><img src="docs/assets/previews/phone-call.gif" width="260"><br><b>Lezrag calls</b><br><sub>Asked to call, it rings the phone, then talks and listens at the same time, so the owner can cut in at any moment (the video has no sound)</sub><br><a href="media/videos/phone-call.mp4">▶ Full video · 52 s</a></td>
   </tr>
 </table>
 
@@ -96,8 +96,21 @@ through a Tailscale (WireGuard) mesh.
 
 When a container that should run goes down or a watched service stops answering, Lezrag doesn't just send a
 notification: **it calls the owner's phone**. The Android app rings like a real incoming call, over the lock screen.
-On answering, Lezrag reads the alert aloud, listens, and answers by voice; speech is recognized and spoken on the
-phone, so only text reaches the server. Anything it wants to run still needs the owner's fingerprint on the call screen.
+On answering, Lezrag reads the alert aloud and the conversation goes on hands-free. Anything it wants to run still
+needs the owner's fingerprint on the call screen.
+
+**Full-duplex voice: it listens while it talks.** The microphone stays open for the whole call, so the owner can cut in
+at any moment, as on a real phone call, instead of waiting for a turn:
+
+<img src="docs/assets/lezrag-duplex.svg" alt="Animated timeline of a call: Lezrag lowers its voice under a short mm-hmm and carries on; when the owner talks over it, it stops after 0.7 s and listens; after a 0.3 s pause transcription already starts; while a tool runs it says One moment, checking; the answer is spoken sentence by sentence as it streams" width="100%">
+
+- **Echo cancelled.** Audio runs in voice-call mode with the phone's echo canceller and noise suppressor. While Lezrag is talking, a louder voice is needed to count, so its own voice never interrupts it.
+- **Speech detected on the phone.** A small on-device model (Silero VAD) finds where each of the owner's sentences starts and ends. There is no system speech recognizer, so there are no start and stop beeps.
+- **Natural turn-taking.** When the owner starts talking over Lezrag, it first lowers its voice. A short "mm-hmm" or "yeah" lets it carry on; talking on for about 0.7 s, or saying "wait" or "stop", makes it stop at once and listen. This works in English and Arabic.
+- **Low latency.** After a 0.3 s pause the sentence is already sent for transcription, in case it is over; if the owner goes on, that copy is dropped. The answer streams in sentence by sentence and each one is spoken as soon as it arrives, with the next fetched while the current one plays. When a tool takes time, Lezrag says "One moment, checking." instead of going silent.
+
+Speech becomes text with Whisper on the server (through Groq by default). Lezrag's voice comes from ElevenLabs, with
+Unreal Speech (English) or the phone's own voice as fallbacks.
 
 <details>
 <summary><b>Design decisions</b></summary>
