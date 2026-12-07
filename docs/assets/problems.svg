@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="440" viewBox="0 0 1200 440" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<style>
+.fg{fill:#1f2328}.mu{fill:#59636e}.card{fill:#f6f8fa;stroke:#d1d9e0}.em{fill:#f6f8fa;stroke:#1f2328}
+.ln{stroke:#d1d9e0}.ar{stroke:#818b98}.arf{fill:#818b98}.ic{stroke:#59636e}.icf{fill:#59636e}.chip{fill:none;stroke:#d1d9e0}
+@media (prefers-color-scheme: dark){
+.fg{fill:#f0f6fc}.mu{fill:#9198a1}.card{fill:#151b23;stroke:#3d444d}.em{fill:#151b23;stroke:#f0f6fc}
+.ln{stroke:#3d444d}.ar{stroke:#656c76}.arf{fill:#656c76}.ic{stroke:#9198a1}.icf{fill:#9198a1}.chip{fill:none;stroke:#3d444d}}
+</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="arf" d="M0 0 L10 5 L0 10 z"/></marker></defs>
+<text class="mu" x="0" y="20" font-size="12" font-weight="600" text-anchor="start" letter-spacing="2">ENGINEERING NOTES</text>
+<text class="fg" x="0" y="52" font-size="24" font-weight="600" text-anchor="start">Problems found and solved on the way</text>
+<rect class="card" x="0" y="84" width="592" height="162" rx="10" stroke-width="1"/>
+<text class="fg" x="20" y="118" font-size="17" font-weight="600" text-anchor="start">Pages wouldn&#x27;t load over Tailscale</text>
+<text class="mu" x="20" y="148" font-size="14" font-weight="400" text-anchor="start">Replies left through the home router,</text>
+<text class="mu" x="20" y="168" font-size="14" font-weight="400" text-anchor="start">which has no route back to 100.64.0.0/10.</text>
+<text class="mu" x="20" y="220" font-size="11" font-weight="700" text-anchor="start" letter-spacing="2">FIX</text>
+<rect class="chip" x="54" y="204" width="228" height="24" rx="12.0" stroke-width="1"/>
+<text class="mu" x="64" y="218" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">iptables -t nat … MASQUERADE</text>
+<rect class="card" x="608" y="84" width="592" height="162" rx="10" stroke-width="1"/>
+<text class="fg" x="628" y="118" font-size="17" font-weight="600" text-anchor="start">The installer froze on the old GPU</text>
+<text class="mu" x="628" y="148" font-size="14" font-weight="400" text-anchor="start">The nvidiafb driver locked the kernel</text>
+<text class="mu" x="628" y="168" font-size="14" font-weight="400" text-anchor="start">while setting up the video memory.</text>
+<text class="mu" x="628" y="220" font-size="11" font-weight="700" text-anchor="start" letter-spacing="2">FIX</text>
+<rect class="chip" x="662" y="204" width="87" height="24" rx="12.0" stroke-width="1"/>
+<text class="mu" x="672" y="218" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">nomodeset</text>
+<rect class="card" x="0" y="262" width="592" height="162" rx="10" stroke-width="1"/>
+<text class="fg" x="20" y="296" font-size="17" font-weight="600" text-anchor="start">apt-get update failed with 401</text>
+<text class="mu" x="20" y="326" font-size="14" font-weight="400" text-anchor="start">The enterprise repositories need</text>
+<text class="mu" x="20" y="346" font-size="14" font-weight="400" text-anchor="start">a paid subscription key.</text>
+<text class="mu" x="20" y="398" font-size="11" font-weight="700" text-anchor="start" letter-spacing="2">FIX</text>
+<rect class="chip" x="54" y="382" width="161" height="24" rx="12.0" stroke-width="1"/>
+<text class="mu" x="64" y="396" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">pve-no-subscription</text>
+<rect class="card" x="608" y="262" width="592" height="162" rx="10" stroke-width="1"/>
+<text class="fg" x="628" y="296" font-size="17" font-weight="600" text-anchor="start">The web shell kept closing</text>
+<text class="mu" x="628" y="326" font-size="14" font-weight="400" text-anchor="start">termproxy timed out on the WebSocket</text>
+<text class="mu" x="628" y="346" font-size="14" font-weight="400" text-anchor="start">behind a self-signed certificate.</text>
+<text class="mu" x="628" y="398" font-size="11" font-weight="700" text-anchor="start" letter-spacing="2">FIX</text>
+<rect class="chip" x="662" y="382" width="94" height="24" rx="12.0" stroke-width="1"/>
+<text class="mu" x="672" y="396" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">native SSH</text>
+</svg>

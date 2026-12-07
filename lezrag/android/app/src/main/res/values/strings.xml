@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lezrag</string>
+    <string name="call_short">Call Lezrag</string>
+    <string name="call_long">Voice call with Lezrag</string>
+</resources>

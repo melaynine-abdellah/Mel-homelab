@@ -1,0 +1,15 @@
+{
+  "name": "mel-homelab-media",
+  "private": true,
+  "description": "Records the video tour of the mel server's web interfaces.",
+  "type": "module",
+  "scripts": {
+    "login": "node login.mjs",
+    "rec:proxmox": "node rec-proxmox.mjs",
+    "rec:coolify": "node rec-coolify.mjs",
+    "rec:lezrag": "node rec-lezrag.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.2"
+  }
+}

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><style>
+.fg{fill:#1f2328}.mu{fill:#59636e}.card{fill:#f6f8fa;stroke:#d1d9e0}.em{fill:#f6f8fa;stroke:#1f2328}
+.ln{stroke:#d1d9e0}.ar{stroke:#818b98}.arf{fill:#818b98}.ic{stroke:#59636e}.icf{fill:#59636e}.chip{fill:none;stroke:#d1d9e0}
+@media (prefers-color-scheme: dark){
+.fg{fill:#f0f6fc}.mu{fill:#9198a1}.card{fill:#151b23;stroke:#3d444d}.em{fill:#151b23;stroke:#f0f6fc}
+.ln{stroke:#3d444d}.ar{stroke:#656c76}.arf{fill:#656c76}.ic{stroke:#9198a1}.icf{fill:#9198a1}.chip{fill:none;stroke:#3d444d}}
+</style><g class="ic" transform="translate(0,0) scale(1.000)" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></g></svg>

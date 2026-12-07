@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="call"
+        android:enabled="true"
+        android:icon="@drawable/ic_launcher"
+        android:shortcutShortLabel="@string/call_short"
+        android:shortcutLongLabel="@string/call_long">
+        <intent
+            android:action="com.mel.jarvis.CALL"
+            android:targetPackage="com.mel.jarvis"
+            android:targetClass="com.mel.jarvis.CallActivity">
+        </intent>
+    </shortcut>
+</shortcuts>

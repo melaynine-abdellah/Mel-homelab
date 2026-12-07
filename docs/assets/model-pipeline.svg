@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<style>
+.fg{fill:#1f2328}.mu{fill:#59636e}.card{fill:#f6f8fa;stroke:#d1d9e0}.em{fill:#f6f8fa;stroke:#1f2328}
+.ln{stroke:#d1d9e0}.ar{stroke:#818b98}.arf{fill:#818b98}.ic{stroke:#59636e}.icf{fill:#59636e}.chip{fill:none;stroke:#d1d9e0}
+@media (prefers-color-scheme: dark){
+.fg{fill:#f0f6fc}.mu{fill:#9198a1}.card{fill:#151b23;stroke:#3d444d}.em{fill:#151b23;stroke:#f0f6fc}
+.ln{stroke:#3d444d}.ar{stroke:#656c76}.arf{fill:#656c76}.ic{stroke:#9198a1}.icf{fill:#9198a1}.chip{fill:none;stroke:#3d444d}}
+</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="arf" d="M0 0 L10 5 L0 10 z"/></marker></defs>
+<text class="mu" x="0" y="20" font-size="12" font-weight="600" text-anchor="start" letter-spacing="2">THE DATA PIPELINE</text>
+<text class="fg" x="0" y="52" font-size="24" font-weight="600" text-anchor="start">The agent&#x27;s own work becomes its next lesson</text>
+<text class="mu" x="0" y="102" font-size="11" font-weight="600" text-anchor="start" letter-spacing="2">COLLECT · RUNNING NOW ON CT 202</text>
+<text class="mu" x="612" y="102" font-size="11" font-weight="600" text-anchor="start" letter-spacing="2">TRAIN AND SERVE · ROUND 1 DONE</text>
+<line class="ln" x1="0" y1="112" x2="588" y2="112" stroke-width="1"/>
+<line class="ln" x1="612" y1="112" x2="1200" y2="112" stroke-width="1"/>
+<rect class="card" x="0" y="132" width="180" height="120" rx="10" stroke-width="1"/>
+<circle class="card" cx="28" cy="160" r="12" stroke-width="1"/>
+<text class="fg" x="28" y="165" font-size="13" font-weight="600" text-anchor="middle">1</text>
+<text class="fg" x="16" y="200" font-size="15" font-weight="600" text-anchor="start">Lezrag works</text>
+<text class="mu" x="16" y="222" font-size="13" font-weight="400" text-anchor="start">Every run saved with</text>
+<text class="mu" x="16" y="240" font-size="13" font-weight="400" text-anchor="start">its tool calls</text>
+<path class="ar" d="M182 192 L200 192" fill="none" stroke-width="1.5" marker-end="url(#a)"/>
+<rect class="card" x="204" y="132" width="180" height="120" rx="10" stroke-width="1"/>
+<circle class="card" cx="232" cy="160" r="12" stroke-width="1"/>
+<text class="fg" x="232" y="165" font-size="13" font-weight="600" text-anchor="middle">2</text>
+<text class="fg" x="220" y="200" font-size="15" font-weight="600" text-anchor="start">Rated</text>
+<text class="mu" x="220" y="222" font-size="13" font-weight="400" text-anchor="start">Good / bad from the</text>
+<text class="mu" x="220" y="240" font-size="13" font-weight="400" text-anchor="start">app, or by outcome</text>
+<path class="ar" d="M386 192 L404 192" fill="none" stroke-width="1.5" marker-end="url(#a)"/>
+<rect class="card" x="408" y="132" width="180" height="120" rx="10" stroke-width="1"/>
+<circle class="card" cx="436" cy="160" r="12" stroke-width="1"/>
+<text class="fg" x="436" y="165" font-size="13" font-weight="600" text-anchor="middle">3</text>
+<text class="fg" x="424" y="200" font-size="15" font-weight="600" text-anchor="start">Dataset</text>
+<text class="mu" x="424" y="222" font-size="13" font-weight="400" text-anchor="start">Redacted JSONL,</text>
+<text class="mu" x="424" y="240" font-size="13" font-weight="400" text-anchor="start">1 in 10 held out</text>
+<path class="ar" d="M590 192 L608 192" fill="none" stroke-width="1.5" marker-end="url(#a)"/>
+<rect class="card" x="612" y="132" width="180" height="120" rx="10" stroke-width="1"/>
+<circle class="card" cx="640" cy="160" r="12" stroke-width="1"/>
+<text class="fg" x="640" y="165" font-size="13" font-weight="600" text-anchor="middle">4</text>
+<text class="fg" x="628" y="200" font-size="15" font-weight="600" text-anchor="start">Train on Colab</text>
+<text class="mu" x="628" y="222" font-size="13" font-weight="400" text-anchor="start">LoRA on a T4, plus</text>
+<text class="mu" x="628" y="240" font-size="13" font-weight="400" text-anchor="start">public tool-use data</text>
+<path class="ar" d="M794 192 L812 192" fill="none" stroke-width="1.5" marker-end="url(#a)"/>
+<rect class="card" x="816" y="132" width="180" height="120" rx="10" stroke-width="1"/>
+<circle class="card" cx="844" cy="160" r="12" stroke-width="1"/>
+<text class="fg" x="844" y="165" font-size="13" font-weight="600" text-anchor="middle">5</text>
+<text class="fg" x="832" y="200" font-size="15" font-weight="600" text-anchor="start">Quantize</text>
+<text class="mu" x="832" y="222" font-size="13" font-weight="400" text-anchor="start">GGUF Q4_K_M,</text>
+<text class="mu" x="832" y="240" font-size="13" font-weight="400" text-anchor="start">1.26 GB</text>
+<path class="ar" d="M998 192 L1016 192" fill="none" stroke-width="1.5" marker-end="url(#a)"/>
+<rect class="card" x="1020" y="132" width="180" height="120" rx="10" stroke-width="1"/>
+<circle class="card" cx="1048" cy="160" r="12" stroke-width="1"/>
+<text class="fg" x="1048" y="165" font-size="13" font-weight="600" text-anchor="middle">6</text>
+<text class="fg" x="1036" y="200" font-size="15" font-weight="600" text-anchor="start">Serve</text>
+<text class="mu" x="1036" y="222" font-size="13" font-weight="400" text-anchor="start">llama.cpp on</text>
+<text class="mu" x="1036" y="240" font-size="13" font-weight="400" text-anchor="start">the server</text>
+<path class="ar" d="M1110 254 C1110 300, 1040 302, 960 302 L170 302 C110 302, 90 292, 90 258" fill="none" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#a)"/>
+<rect x="480" y="290" width="240" height="24" fill="#ffffff" fill-opacity="0"/>
+<text class="mu" x="600" y="296" font-size="12" font-weight="500" text-anchor="middle">the trained model answers as Lezrag</text>
+</svg>

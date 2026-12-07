@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="580" viewBox="0 0 1200 580" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<style>
+.fg{fill:#1f2328}.mu{fill:#59636e}.card{fill:#f6f8fa;stroke:#d1d9e0}.em{fill:#f6f8fa;stroke:#1f2328}
+.ln{stroke:#d1d9e0}.ar{stroke:#818b98}.arf{fill:#818b98}.ic{stroke:#59636e}.icf{fill:#59636e}.chip{fill:none;stroke:#d1d9e0}
+@media (prefers-color-scheme: dark){
+.fg{fill:#f0f6fc}.mu{fill:#9198a1}.card{fill:#151b23;stroke:#3d444d}.em{fill:#151b23;stroke:#f0f6fc}
+.ln{stroke:#3d444d}.ar{stroke:#656c76}.arf{fill:#656c76}.ic{stroke:#9198a1}.icf{fill:#9198a1}.chip{fill:none;stroke:#3d444d}}
+</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="arf" d="M0 0 L10 5 L0 10 z"/></marker></defs>
+<text class="mu" x="0" y="20" font-size="12" font-weight="600" text-anchor="start" letter-spacing="2">ARCHITECTURE</text>
+<text class="fg" x="0" y="52" font-size="24" font-weight="600" text-anchor="start">Four isolated servers on one Proxmox host</text>
+<text class="mu" x="0" y="80" font-size="15" font-weight="400" text-anchor="start">Each role in its own unprivileged container: a crash or an experiment in one never reaches the others.</text>
+<rect class="card" x="0" y="140" width="210" height="130" rx="10" stroke-width="1"/>
+<text class="fg" x="16" y="167" font-size="15" font-weight="600" text-anchor="start">Visitors</text>
+<text class="mu" x="16" y="190" font-size="13" font-weight="400" text-anchor="start">The public apps only</text>
+<text class="mu" x="16" y="208" font-size="13" font-weight="400" text-anchor="start"></text>
+<text class="mu" x="16" y="226" font-size="13" font-weight="400" text-anchor="start">HTTPS, rate-limited</text>
+<rect class="card" x="0" y="360" width="210" height="150" rx="10" stroke-width="1"/>
+<text class="fg" x="16" y="387" font-size="15" font-weight="600" text-anchor="start">Owner</text>
+<text class="mu" x="16" y="410" font-size="13" font-weight="400" text-anchor="start">Phone or laptop,</text>
+<text class="mu" x="16" y="428" font-size="13" font-weight="400" text-anchor="start">anywhere</text>
+<text class="mu" x="16" y="446" font-size="13" font-weight="400" text-anchor="start"></text>
+<text class="mu" x="16" y="464" font-size="13" font-weight="400" text-anchor="start">Tailscale (WireGuard)</text>
+<text class="mu" x="16" y="482" font-size="13" font-weight="400" text-anchor="start">full management</text>
+<rect class="ln" x="250" y="110" width="950" height="460" rx="14" fill="none" stroke-width="1" stroke-dasharray="4 4"/>
+<text class="mu" x="274" y="140" font-size="12" font-weight="600" text-anchor="start" letter-spacing="2">PROXMOX VE HOST · mel</text>
+<rect class="chip" x="274" y="154" width="175" height="24" rx="12.0" stroke-width="1"/>
+<text class="mu" x="284" y="168" font-size="12" font-weight="500" text-anchor="start">Tailscale subnet router</text>
+<rect class="chip" x="456.56" y="154" width="248" height="24" rx="12.0" stroke-width="1"/>
+<text class="mu" x="466.56" y="168" font-size="12" font-weight="500" text-anchor="start">host_helper: narrow, logged access</text>
+<rect class="chip" x="713.04" y="154" width="181" height="24" rx="12.0" stroke-width="1"/>
+<text class="mu" x="723.04" y="168" font-size="12" font-weight="500" text-anchor="start">lezrag-hw: power + temps</text>
+<rect class="chip" x="902.3199999999999" y="154" width="154" height="24" rx="12.0" stroke-width="1"/>
+<text class="mu" x="912.3199999999999" y="168" font-size="12" font-weight="500" text-anchor="start">lezrag-netd: traffic</text>
+<rect class="card" x="274" y="200" width="432" height="160" rx="10" stroke-width="1"/>
+<text class="fg" x="292" y="230" font-size="16" font-weight="600" text-anchor="start">CT 100 · commercial-apps</text>
+<rect class="chip" x="292" y="242" width="45" height="23" rx="11.5" stroke-width="1"/>
+<text class="mu" x="302" y="255" font-size="11" font-weight="500" text-anchor="start">apps</text>
+<text class="mu" x="292" y="296" font-size="14" font-weight="400" text-anchor="start">nginx → Traefik → Coolify apps</text>
+<text class="mu" x="292" y="316" font-size="14" font-weight="400" text-anchor="start">rate limits, maintenance page,</text>
+<text class="mu" x="292" y="336" font-size="14" font-weight="400" text-anchor="start">TLS passed through untouched</text>
+<rect class="card" x="744" y="200" width="432" height="160" rx="10" stroke-width="1"/>
+<text class="fg" x="762" y="230" font-size="16" font-weight="600" text-anchor="start">CT 200 · back-dors</text>
+<rect class="chip" x="762" y="242" width="45" height="23" rx="11.5" stroke-width="1"/>
+<text class="mu" x="772" y="255" font-size="11" font-weight="500" text-anchor="start">data</text>
+<text class="mu" x="762" y="296" font-size="14" font-weight="400" text-anchor="start">MariaDB · PostgreSQL · Redis</text>
+<text class="mu" x="762" y="316" font-size="14" font-weight="400" text-anchor="start">FileBrowser for personal files</text>
+<text class="mu" x="762" y="336" font-size="14" font-weight="400" text-anchor="start">LAN only, never public</text>
+<rect class="card" x="274" y="390" width="432" height="160" rx="10" stroke-width="1"/>
+<text class="fg" x="292" y="420" font-size="16" font-weight="600" text-anchor="start">CT 201 · study-lab</text>
+<rect class="chip" x="292" y="432" width="38" height="23" rx="11.5" stroke-width="1"/>
+<text class="mu" x="302" y="445" font-size="11" font-weight="500" text-anchor="start">lab</text>
+<text class="mu" x="292" y="486" font-size="14" font-weight="400" text-anchor="start">Docker · nginx · PHP 8.2</text>
+<text class="mu" x="292" y="506" font-size="14" font-weight="400" text-anchor="start">Node 18 · Python 3.11</text>
+<text class="mu" x="292" y="526" font-size="14" font-weight="400" text-anchor="start">databases on localhost only</text>
+<rect class="em" x="744" y="390" width="432" height="160" rx="10" stroke-width="1"/>
+<text class="fg" x="762" y="420" font-size="16" font-weight="600" text-anchor="start">CT 202 · lezrag</text>
+<rect class="chip" x="762" y="432" width="51" height="23" rx="11.5" stroke-width="1"/>
+<text class="mu" x="772" y="445" font-size="11" font-weight="500" text-anchor="start">agent</text>
+<text class="mu" x="762" y="486" font-size="14" font-weight="400" text-anchor="start">The AI agent: API + web console</text>
+<text class="mu" x="762" y="506" font-size="14" font-weight="400" text-anchor="start">monitor every minute, home DNS</text>
+<text class="mu" x="762" y="526" font-size="14" font-weight="400" text-anchor="start">push alerts, SQLite audit log</text>
+<path class="ar" d="M210 205 C240.0 205, 240.0 250, 270 250" fill="none" stroke-width="1.5" marker-end="url(#a)"/>
+<path class="ar" d="M210 435 L246 435" fill="none" stroke-width="1.5" marker-end="url(#a)"/>
+<path class="ar" d="M706 290 L740 290" fill="none" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#a)"/>
+<text class="mu" x="723" y="280" font-size="11" font-weight="500" text-anchor="middle">data</text>
+<path class="ar" d="M960 390 L960 364" fill="none" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#a)"/>
+<text class="mu" x="972" y="382" font-size="11" font-weight="500" text-anchor="start">watches all</text>
+</svg>

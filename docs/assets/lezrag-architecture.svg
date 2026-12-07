@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="600" viewBox="0 0 1200 600" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<style>
+.fg{fill:#1f2328}.mu{fill:#59636e}.card{fill:#f6f8fa;stroke:#d1d9e0}.em{fill:#f6f8fa;stroke:#1f2328}
+.ln{stroke:#d1d9e0}.ar{stroke:#818b98}.arf{fill:#818b98}.ic{stroke:#59636e}.icf{fill:#59636e}.chip{fill:none;stroke:#d1d9e0}
+@media (prefers-color-scheme: dark){
+.fg{fill:#f0f6fc}.mu{fill:#9198a1}.card{fill:#151b23;stroke:#3d444d}.em{fill:#151b23;stroke:#f0f6fc}
+.ln{stroke:#3d444d}.ar{stroke:#656c76}.arf{fill:#656c76}.ic{stroke:#9198a1}.icf{fill:#9198a1}.chip{fill:none;stroke:#3d444d}}
+</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="arf" d="M0 0 L10 5 L0 10 z"/></marker></defs>
+<text class="mu" x="0" y="20" font-size="12" font-weight="600" text-anchor="start" letter-spacing="2">LEZRAG · HOW IT THINKS AND ACTS</text>
+<text class="fg" x="0" y="52" font-size="24" font-weight="600" text-anchor="start">An agent that can run the server, but never wreck it</text>
+<text class="mu" x="0" y="80" font-size="15" font-weight="400" text-anchor="start">Every action passes a permission tier; anything destructive waits for a human press.</text>
+<rect class="card" x="0" y="110" width="196" height="66" rx="10" stroke-width="1"/>
+<text class="fg" x="16" y="137" font-size="15" font-weight="600" text-anchor="start">Android app</text>
+<text class="mu" x="16" y="160" font-size="13" font-weight="400" text-anchor="start">Kotlin · Jetpack Compose</text>
+<rect class="card" x="0" y="190" width="196" height="66" rx="10" stroke-width="1"/>
+<text class="fg" x="16" y="217" font-size="15" font-weight="600" text-anchor="start">Web console</text>
+<text class="mu" x="16" y="240" font-size="13" font-weight="400" text-anchor="start">plain JS · Canvas 2D</text>
+<rect class="card" x="0" y="270" width="196" height="66" rx="10" stroke-width="1"/>
+<text class="fg" x="16" y="297" font-size="15" font-weight="600" text-anchor="start">CLI · MCP</text>
+<text class="mu" x="16" y="320" font-size="13" font-weight="400" text-anchor="start">any MCP client</text>
+<rect class="card" x="0" y="404" width="196" height="66" rx="10" stroke-width="1"/>
+<text class="fg" x="16" y="431" font-size="15" font-weight="600" text-anchor="start">Timer</text>
+<text class="mu" x="16" y="454" font-size="13" font-weight="400" text-anchor="start">every minute</text>
+<rect class="card" x="236" y="110" width="190" height="146" rx="10" stroke-width="1"/>
+<text class="fg" x="252" y="137" font-size="15" font-weight="600" text-anchor="start">FastAPI</text>
+<text class="mu" x="252" y="160" font-size="13" font-weight="400" text-anchor="start">/api/app · /api/chat</text>
+<text class="mu" x="252" y="178" font-size="13" font-weight="400" text-anchor="start">streams thinking,</text>
+<text class="mu" x="252" y="196" font-size="13" font-weight="400" text-anchor="start">steps and answer live</text>
+<text class="mu" x="252" y="214" font-size="13" font-weight="400" text-anchor="start">Bearer token + PIN</text>
+<rect class="card" x="236" y="284" width="190" height="90" rx="10" stroke-width="1"/>
+<text class="fg" x="252" y="311" font-size="15" font-weight="600" text-anchor="start">Agent loop</text>
+<text class="mu" x="252" y="334" font-size="13" font-weight="400" text-anchor="start">plans, calls tools,</text>
+<text class="mu" x="252" y="352" font-size="13" font-weight="400" text-anchor="start">reads the results</text>
+<rect class="card" x="236" y="404" width="190" height="106" rx="10" stroke-width="1"/>
+<text class="fg" x="252" y="431" font-size="15" font-weight="600" text-anchor="start">Monitor</text>
+<text class="mu" x="252" y="454" font-size="13" font-weight="400" text-anchor="start">no LLM needed:</text>
+<text class="mu" x="252" y="472" font-size="13" font-weight="400" text-anchor="start">alerts keep working</text>
+<text class="mu" x="252" y="490" font-size="13" font-weight="400" text-anchor="start">offline or out of quota</text>
+<rect class="card" x="466" y="110" width="260" height="146" rx="10" stroke-width="1"/>
+<text class="fg" x="482" y="137" font-size="15" font-weight="600" text-anchor="start">LLM router</text>
+<text class="mu" x="482" y="160" font-size="13" font-weight="400" text-anchor="start">LiteLLM, free providers</text>
+<text class="mu" x="482" y="178" font-size="13" font-weight="400" text-anchor="start">Groq → Gemini → OpenRouter…</text>
+<text class="mu" x="482" y="196" font-size="13" font-weight="400" text-anchor="start">switches before a 429,</text>
+<text class="mu" x="482" y="214" font-size="13" font-weight="400" text-anchor="start">secrets redacted first</text>
+<rect class="card" x="466" y="284" width="260" height="90" rx="10" stroke-width="1"/>
+<text class="fg" x="482" y="311" font-size="15" font-weight="600" text-anchor="start">Tool registry</text>
+<text class="mu" x="482" y="334" font-size="13" font-weight="400" text-anchor="start">61 tools: Proxmox, Coolify,</text>
+<text class="mu" x="482" y="352" font-size="13" font-weight="400" text-anchor="start">network, power, phone, memory</text>
+<rect class="card" x="466" y="404" width="260" height="106" rx="10" stroke-width="1"/>
+<text class="fg" x="482" y="431" font-size="15" font-weight="600" text-anchor="start">Auto-diagnosis</text>
+<text class="mu" x="482" y="454" font-size="13" font-weight="400" text-anchor="start">on every new alert,</text>
+<text class="mu" x="482" y="472" font-size="13" font-weight="400" text-anchor="start">read-only tools only,</text>
+<text class="mu" x="482" y="490" font-size="13" font-weight="400" text-anchor="start">explains the likely cause</text>
+<rect class="card" x="766" y="110" width="434" height="62" rx="10" stroke-width="1"/>
+<text class="fg" x="786" y="136" font-size="12" font-weight="700" text-anchor="start" letter-spacing="1.5">1 · READ</text>
+<text class="mu" x="786" y="157" font-size="14" font-weight="400" text-anchor="start">runs at once</text>
+<rect class="card" x="766" y="184" width="434" height="62" rx="10" stroke-width="1"/>
+<text class="fg" x="786" y="210" font-size="12" font-weight="700" text-anchor="start" letter-spacing="1.5">2 · REVERSIBLE</text>
+<text class="mu" x="786" y="231" font-size="14" font-weight="400" text-anchor="start">runs, is logged, owner is notified</text>
+<rect class="em" x="766" y="258" width="434" height="116" rx="10" stroke-width="1"/>
+<text class="fg" x="786" y="284" font-size="12" font-weight="700" text-anchor="start" letter-spacing="1.5">3 · DESTRUCTIVE</text>
+<text class="mu" x="786" y="305" font-size="14" font-weight="400" text-anchor="start">approval press → one-time token (10 min)</text>
+<text class="mu" x="786" y="325" font-size="14" font-weight="400" text-anchor="start">→ automatic snapshot → runs</text>
+<text class="mu" x="786" y="350" font-size="12.5" font-weight="400" text-anchor="start">no tool can delete a container or touch CT 202</text>
+<rect class="card" x="766" y="404" width="434" height="106" rx="10" stroke-width="1"/>
+<text class="fg" x="782" y="431" font-size="15" font-weight="600" text-anchor="start">ntfy push</text>
+<text class="mu" x="782" y="454" font-size="13" font-weight="400" text-anchor="start">native notification on the phone,</text>
+<text class="mu" x="782" y="472" font-size="13" font-weight="400" text-anchor="start">with Approve / Deny buttons;</text>
+<text class="mu" x="782" y="490" font-size="13" font-weight="400" text-anchor="start">on fault and on recovery only</text>
+<rect class="card" x="0" y="540" width="1200" height="52" rx="10" stroke-width="1"/>
+<g class="ic" transform="translate(18,554) scale(1.000)" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></g>
+<text class="mu" x="56" y="571" font-size="14" font-weight="400" text-anchor="start">SQLite audit trail: every tool call, event, approval, fact, power and network sample. Every host call also in journald.</text>
+<path class="ar" d="M196 143 L232 150" fill="none" stroke-width="1.5" marker-end="url(#a)"/>
+<path class="ar" d="M196 223 L232 215" fill="none" stroke-width="1.5" marker-end="url(#a)"/>
+<path class="ar" d="M196 303 C214.0 303, 214.0 324, 232 324" fill="none" stroke-width="1.5" marker-end="url(#a)"/>
+<path class="ar" d="M196 437 L232 448" fill="none" stroke-width="1.5" marker-end="url(#a)"/>
+<path class="ar" d="M331 256 L331 280" fill="none" stroke-width="1.5" marker-end="url(#a)"/>
+<path class="ar" d="M426 315 C444.0 315, 444.0 190, 462 190" fill="none" stroke-width="1.5" marker-end="url(#a)"/>
+<path class="ar" d="M426 335 L462 330" fill="none" stroke-width="1.5" marker-end="url(#a)"/>
+<path class="ar" d="M426 456 L462 456" fill="none" stroke-width="1.5" marker-end="url(#a)"/>
+<path class="ar" d="M726 330 C744.0 330, 744.0 141, 762 141" fill="none" stroke-width="1.5" marker-end="url(#a)"/>
+<path class="ar" d="M726 330 C744.0 330, 744.0 215, 762 215" fill="none" stroke-width="1.5" marker-end="url(#a)"/>
+<path class="ar" d="M726 330 C744.0 330, 744.0 300, 762 300" fill="none" stroke-width="1.5" marker-end="url(#a)"/>
+<path class="ar" d="M726 456 L762 456" fill="none" stroke-width="1.5" marker-end="url(#a)"/>
+</svg>

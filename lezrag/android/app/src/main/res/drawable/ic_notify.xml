@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- لزرگ (Lezrag) logo: a snapping hand. Traced from the owner's artwork; viewport 104, drawing moved into it. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="104" android:viewportHeight="104">
+    <group android:translateX="-149" android:translateY="-98">
+        <path android:strokeColor="#FFFFFFFF" android:strokeWidth="7" android:strokeLineCap="round" android:strokeLineJoin="round"
+            android:pathData="M178 124.2 L188 127.8" />
+        <path android:strokeColor="#FFFFFFFF" android:strokeWidth="7" android:strokeLineCap="round" android:strokeLineJoin="round"
+            android:pathData="M191.3 108.3 L198.5 118.4" />
+        <path android:strokeColor="#FFFFFFFF" android:strokeWidth="7" android:strokeLineCap="round" android:strokeLineJoin="round"
+            android:pathData="M215.5 104.9 L209.9 115.6" />
+        <path android:strokeColor="#FFFFFFFF" android:strokeWidth="7" android:strokeLineCap="round" android:strokeLineJoin="round"
+            android:pathData="M198.7 152.9 L236.4 130.3 A5.8 5.8 0 0 0 231.3 119.6 L190.8 146.2 Q188.9 147.6 187.2 146 L178.8 137.6 Q174 133.6 169.4 138.6 Q167.4 142 169.6 145.4 L188.9 166.9 L163.4 194.8 L224.6 163.2 Q229.4 160.6 228.3 155.4 Q226.4 150.8 221.6 152.6 L219.4 153.6" />
+        <path android:strokeColor="#FFFFFFFF" android:strokeWidth="7" android:strokeLineCap="round" android:strokeLineJoin="round"
+            android:pathData="M212.2 144.2 Q222 144.6 221.8 150.6 Q221.4 155 216.5 156.8 L208 159.8" />
+    </group>
+</vector>

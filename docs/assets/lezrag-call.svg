@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="330" viewBox="0 0 1200 330" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<style>
+.fg{fill:#1f2328}.mu{fill:#59636e}.card{fill:#f6f8fa;stroke:#d1d9e0}.em{fill:#f6f8fa;stroke:#1f2328}
+.ln{stroke:#d1d9e0}.ar{stroke:#818b98}.arf{fill:#818b98}.ic{stroke:#59636e}.icf{fill:#59636e}.chip{fill:none;stroke:#d1d9e0}
+@media (prefers-color-scheme: dark){
+.fg{fill:#f0f6fc}.mu{fill:#9198a1}.card{fill:#151b23;stroke:#3d444d}.em{fill:#151b23;stroke:#f0f6fc}
+.ln{stroke:#3d444d}.ar{stroke:#656c76}.arf{fill:#656c76}.ic{stroke:#9198a1}.icf{fill:#9198a1}.chip{fill:none;stroke:#3d444d}}
+</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="arf" d="M0 0 L10 5 L0 10 z"/></marker></defs>
+<text class="mu" x="0" y="20" font-size="12" font-weight="600" text-anchor="start" letter-spacing="2">URGENT PROBLEMS</text>
+<text class="fg" x="0" y="52" font-size="24" font-weight="600" text-anchor="start">When it can&#x27;t wait, Lezrag calls</text>
+<text class="mu" x="0" y="80" font-size="15" font-weight="400" text-anchor="start">A real incoming call on the owner&#x27;s phone, and a conversation by voice.</text>
+<rect class="card" x="0" y="104" width="224" height="120" rx="10" stroke-width="1"/>
+<text class="fg" x="16" y="131" font-size="15" font-weight="600" text-anchor="start">Monitor</text>
+<text class="mu" x="16" y="154" font-size="13" font-weight="400" text-anchor="start">Every minute, no LLM:</text>
+<text class="mu" x="16" y="172" font-size="13" font-weight="400" text-anchor="start">containers, services,</text>
+<text class="mu" x="16" y="190" font-size="13" font-weight="400" text-anchor="start">the Proxmox API</text>
+<path class="ar" d="M226 164 L240 164" fill="none" stroke-width="1.5" marker-end="url(#a)"/>
+<rect class="em" x="244" y="104" width="224" height="120" rx="10" stroke-width="1"/>
+<text class="fg" x="260" y="131" font-size="15" font-weight="600" text-anchor="start">Critical?</text>
+<text class="mu" x="260" y="154" font-size="13" font-weight="400" text-anchor="start">A container that should</text>
+<text class="mu" x="260" y="172" font-size="13" font-weight="400" text-anchor="start">run is down, a service</text>
+<text class="mu" x="260" y="190" font-size="13" font-weight="400" text-anchor="start">stops answering</text>
+<path class="ar" d="M470 164 L484 164" fill="none" stroke-width="1.5" marker-end="url(#a)"/>
+<rect class="card" x="488" y="104" width="224" height="120" rx="10" stroke-width="1"/>
+<text class="fg" x="504" y="131" font-size="15" font-weight="600" text-anchor="start">Push, tagged telephone</text>
+<text class="mu" x="504" y="154" font-size="13" font-weight="400" text-anchor="start">Sent through ntfy; it</text>
+<text class="mu" x="504" y="172" font-size="13" font-weight="400" text-anchor="start">rings whatever the app&#x27;s</text>
+<text class="mu" x="504" y="190" font-size="13" font-weight="400" text-anchor="start">call setting is</text>
+<path class="ar" d="M714 164 L728 164" fill="none" stroke-width="1.5" marker-end="url(#a)"/>
+<rect class="card" x="732" y="104" width="224" height="120" rx="10" stroke-width="1"/>
+<text class="fg" x="748" y="131" font-size="15" font-weight="600" text-anchor="start">The phone rings</text>
+<text class="mu" x="748" y="154" font-size="13" font-weight="400" text-anchor="start">Full screen, over the</text>
+<text class="mu" x="748" y="172" font-size="13" font-weight="400" text-anchor="start">lock screen, ringtone</text>
+<text class="mu" x="748" y="190" font-size="13" font-weight="400" text-anchor="start">for 45 seconds</text>
+<path class="ar" d="M958 164 L972 164" fill="none" stroke-width="1.5" marker-end="url(#a)"/>
+<rect class="card" x="976" y="104" width="224" height="120" rx="10" stroke-width="1"/>
+<text class="fg" x="992" y="131" font-size="15" font-weight="600" text-anchor="start">Voice call</text>
+<text class="mu" x="992" y="154" font-size="13" font-weight="400" text-anchor="start">Reads the alert aloud,</text>
+<text class="mu" x="992" y="172" font-size="13" font-weight="400" text-anchor="start">listens, answers by voice;</text>
+<text class="mu" x="992" y="190" font-size="13" font-weight="400" text-anchor="start">actions need a fingerprint</text>
+<rect class="chip" x="0" y="252" width="403" height="24" rx="12.0" stroke-width="1"/>
+<text class="mu" x="10" y="266" font-size="12" font-weight="500" text-anchor="start">Calls again every 15 min while it&#x27;s down, 3 times at most</text>
+<rect class="chip" x="413.04" y="252" width="188" height="24" rx="12.0" stroke-width="1"/>
+<text class="mu" x="423.04" y="266" font-size="12" font-weight="500" text-anchor="start">One call per monitor pass</text>
+<rect class="chip" x="611.0400000000001" y="252" width="329" height="24" rx="12.0" stroke-width="1"/>
+<text class="mu" x="621.0400000000001" y="266" font-size="12" font-weight="500" text-anchor="start">Approvals and top-priority alerts can ring too</text>
+<rect class="chip" x="0" y="286" width="309" height="24" rx="12.0" stroke-width="1"/>
+<text class="mu" x="10" y="300" font-size="12" font-weight="500" text-anchor="start">“Call me in 20 minutes” works from the chat</text>
+</svg>

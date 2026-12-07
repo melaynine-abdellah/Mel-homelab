@@ -1,0 +1,17 @@
+# Recording: browser profile, saved sign-in, working frames and screenshots
+media/node_modules/
+media/.profile/
+media/.auth.json
+media/.frames/
+media/shots/
+
+# Secrets never go in the repository
+*.env
+.env*
+credentials*.txt
+secrets*
+*.pem
+*.key
+
+.DS_Store
+media/phone/
