@@ -2,6 +2,8 @@
   <img src="docs/assets/banner.svg" alt="mel: a private cloud on one desktop PC, run by its own AI agent" width="100%">
 </p>
 
+<p align="center"><b>English</b> · <a href="README.fr.md">Français</a></p>
+
 <p align="center">
   <a href="#tour"><b>Video tour</b></a> ·
   <a href="#machine"><b>Machine</b></a> ·
@@ -284,4 +286,4 @@ The images on this page are drawn by [`make-visuals.py`](media/make-visuals.py) 
 > [!IMPORTANT]
 > No password, token or key is stored in this repository. They stay on the servers (for example
 > `/root/credentials.txt` in CT 200 and `/etc/jarvis/secrets.env` in CT 202) or in a password manager, and are
-> never sent to a model. Placeholders such as `<VOTRE_MOT_DE_PASSE_SECURISE>` mark where one goes.
+> never sent to a model. Placeholders such as `<YOUR_SECURE_PASSWORD>` mark where one goes.

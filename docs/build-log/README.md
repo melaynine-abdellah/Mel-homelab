@@ -9,6 +9,8 @@
 > two containers have been added (CT 201 study-lab, CT 202 lezrag). The current state is described in the
 > [README](../../README.md).
 
+<p><b>English</b> · <a href="fr/README.md">Français</a></p>
+
 > **Addresses:** local network addresses are written as placeholders: `HOST_IP` for the Proxmox host, `CT100_IP`,
 > `CT200_IP`, `CT201_IP` and `CT202_IP` for the containers, `ROUTER_IP` for the home router and `LAN_SUBNET` for the
 > home network (a `/24`).
