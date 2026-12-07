@@ -43,7 +43,7 @@ through a Tailscale (WireGuard) mesh.
   </tr>
 </table>
 
-<p align="center"><a href="lezrag/"><b>Source code</b></a></p>
+<p align="center"><a href="https://github.com/melaynine-abdellah/Mel-homelab/releases/tag/lezrag-v1.0"><b>⬇ Download the Android app (APK)</b></a> · <a href="lezrag/"><b>Source code</b></a></p>
 
 <sub>Recorded by script, with sensitive text blurred before each frame is captured. See <a href="#recording">how</a>.</sub>
 
