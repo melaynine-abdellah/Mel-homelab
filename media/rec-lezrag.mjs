@@ -6,7 +6,7 @@ import { SENSITIVE } from './sensitive.mjs';
 const URL = 'http://127.0.0.1:8766/';
 const s = await open();
 await s.ctx.addInitScript(() => localStorage.setItem('jv.token', JSON.stringify('local-proxy')));
-await s.blur(SENSITIVE);
+await s.redact(SENSITIVE);
 const { page } = s;
 const vis = (loc) => loc.locator('visible=true').first();
 const dock = (v) => page.locator(`.dock a[data-view="${v}"]`);

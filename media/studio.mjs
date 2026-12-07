@@ -1,5 +1,5 @@
 // Shared recording toolkit: a high-quality recorder (CDP screencast -> H.264 via ffmpeg),
-// a visible cursor that glides between points, and a CSS blur for sensitive text.
+// a visible cursor that glides between points, and black boxes over sensitive text.
 import { chromium } from 'playwright';
 import { mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -64,19 +64,81 @@ export async function open({ dark = true } = {}) {
     const steps = Math.round(ms / 16);
     for (let i = 0; i < steps; i++) { await page.mouse.wheel(0, dy / steps); await page.waitForTimeout(16); }
   }
-  // Blur every element whose text matches one of the patterns (re-applied on DOM changes).
-  async function blur(patterns) {
-    const src = patterns.map((p) => p.source);
+  // Cover sensitive text with solid black boxes drawn above the page. The page itself is not changed:
+  // each animation frame, the boxes are placed over the exact screen position of every match.
+  async function redact(patterns) {
+    const src = patterns.map((p) => p.source + '|' + p.flags);
     await ctx.addInitScript((src) => {
-      const res = src.map((s) => new RegExp(s));
-      const run = () => {
-        const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-        for (let n; (n = w.nextNode()); ) {
-          if (res.some((r) => r.test(n.nodeValue)) && n.parentElement) n.parentElement.style.filter = 'blur(6px)';
-        }
-        document.querySelectorAll('input').forEach((i) => { if (res.some((r) => r.test(i.value))) i.style.filter = 'blur(6px)'; });
+      const res = src.map((s) => { const i = s.lastIndexOf('|'); return new RegExp(s.slice(0, i), s.slice(i + 1).replace('g', '') + 'g'); });
+      const go = () => {
+        const layer = document.createElement('div');
+        Object.assign(layer.style, { position: 'fixed', inset: '0', zIndex: 2147483645, pointerEvents: 'none' });
+        document.documentElement.appendChild(layer);
+        const pool = [];
+        const box = (i) => {
+          if (!pool[i]) { const b = document.createElement('div'); Object.assign(b.style, { position: 'fixed', background: '#000', pointerEvents: 'none' }); layer.appendChild(b); pool[i] = b; }
+          return pool[i];
+        };
+        // The part of a rectangle left once the ancestors that hide their overflow have cut it.
+        const clipped = (el, r) => {
+          let l = r.left, t = r.top, rt = r.right, b = r.bottom;
+          for (let e = el; e && e !== document.documentElement; e = e.parentElement) {
+            const c = getComputedStyle(e);
+            if (c.overflowX !== 'visible' || c.overflowY !== 'visible') {
+              const q = e.getBoundingClientRect();
+              if (c.overflowX !== 'visible') { l = Math.max(l, q.left); rt = Math.min(rt, q.right); }
+              if (c.overflowY !== 'visible') { t = Math.max(t, q.top); b = Math.min(b, q.bottom); }
+            }
+          }
+          return rt - l >= 1 && b - t >= 1 ? new DOMRect(l, t, rt - l, b - t) : null;
+        };
+        // The match counts as on screen if, at one of three points across it, nothing opaque sits above it
+        // (a transparent link or wrapper laid over the text does not hide it).
+        const opaque = (e) => { const c = getComputedStyle(e); const m = c.backgroundColor.match(/[\d.]+/g);
+          return (m && (m.length < 4 || +m[3] > 0.3)) || c.backgroundImage !== 'none' || c.backdropFilter !== 'none'; };
+        const shown = (el, r) => {
+          if (r.width < 1 || r.height < 1 || r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) return false;
+          let op = 1; for (let e = el; e; e = e.parentElement) { const c = getComputedStyle(e); if (c.visibility === 'hidden') return false; op *= +c.opacity; }
+          if (op < 0.1) return false;   // fully faded out: nothing readable
+          if (getComputedStyle(el).pointerEvents === 'none') return true;   // hit tests skip it (panels while they fade in)
+          const y = Math.min(Math.max(r.top + r.height / 2, 0), innerHeight - 1);
+          for (const f of [0.08, 0.5, 0.92]) {
+            const x = Math.min(Math.max(r.left + r.width * f, 0), innerWidth - 1);
+            for (const h of document.elementsFromPoint(x, y)) {
+              if (layer.contains(h) || h === window.__cur) continue;
+              if (el.contains(h) || h.contains(el)) return true;   // an ancestor: a link's overlay drawn over its own text
+              if (opaque(h)) break;
+            }
+          }
+          return false;
+        };
+        const frame = () => {
+          const rects = [];
+          const w = document.createTreeWalker(document.body || document.documentElement, NodeFilter.SHOW_TEXT);
+          for (let n; (n = w.nextNode()); ) {
+            const t = n.nodeValue, el = n.parentElement;
+            if (!el || t.length < 3 || layer.contains(el)) continue;
+            for (const re of res) {
+              re.lastIndex = 0;
+              for (let m; (m = re.exec(t)); ) {
+                if (!m[0]) { re.lastIndex++; continue; }
+                const rg = document.createRange(); rg.setStart(n, m.index); rg.setEnd(n, m.index + m[0].length);
+                for (const r0 of rg.getClientRects()) { const r = clipped(el, r0); if (r && shown(el, r)) rects.push(r); }
+              }
+            }
+          }
+          for (const i of document.querySelectorAll('input, textarea')) {
+            if (res.some((re) => { re.lastIndex = 0; return re.test(i.value); })) { const r = i.getBoundingClientRect(); if (shown(i, r)) rects.push(r); }
+          }
+          rects.forEach((r, k) => {
+            const p = Math.max(3, r.height / 4), b = box(k);
+            Object.assign(b.style, { display: 'block', left: r.left - p + 'px', top: r.top - p / 2 + 'px', width: r.width + 2 * p + 'px', height: r.height + p + 'px' });
+          });
+          for (let k = rects.length; k < pool.length; k++) pool[k].style.display = 'none';
+          requestAnimationFrame(frame);
+        };
+        frame();
       };
-      const go = () => { run(); new MutationObserver(run).observe(document.documentElement, { subtree: true, childList: true, characterData: true }); setInterval(run, 100); };
       document.readyState === 'loading' ? addEventListener('DOMContentLoaded', go) : go();
     }, src);
   }
@@ -94,7 +156,7 @@ export async function open({ dark = true } = {}) {
       frames.push({ file, t: f.metadata.timestamp });
       await cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }).catch(() => {});
     });
-    await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 95, maxWidth: W, maxHeight: H, everyNthFrame: 1 });
+    await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 100, maxWidth: W, maxHeight: H, everyNthFrame: 1 });
   }
   async function stop(name, holdEnd = 0.5) {
     rec = false;
@@ -107,11 +169,11 @@ export async function open({ dark = true } = {}) {
     writeFileSync(`${dir}/list.txt`, list.join('\n'));
     mkdirSync('./videos', { recursive: true });
     execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', `${dir}/list.txt`,
-      '-vf', `scale=${W}:${H}:flags=lanczos,fps=${FPS},format=yuv420p`, '-c:v', 'libx264', '-preset', 'slow', '-crf', '18',
+      '-vf', `scale=${W}:${H}:flags=lanczos,fps=${FPS},format=yuv420p`, '-c:v', 'libx264', '-preset', 'slow', '-crf', '12',
       '-movflags', '+faststart', `./videos/${name}.mp4`]);
     rmSync(dir, { recursive: true, force: true });
     console.log(`saved videos/${name}.mp4 (${frames.length} frames)`);
   }
 
-  return { browser, ctx, page, glide, click, scroll, blur, start, stop, wait: (ms) => page.waitForTimeout(ms) };
+  return { browser, ctx, page, glide, click, scroll, redact, start, stop, wait: (ms) => page.waitForTimeout(ms) };
 }

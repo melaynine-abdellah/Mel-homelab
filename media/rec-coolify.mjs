@@ -3,7 +3,7 @@ import { open } from './studio.mjs';
 import { SENSITIVE } from './sensitive.mjs';
 
 const s = await open();
-await s.blur(SENSITIVE);
+await s.redact(SENSITIVE);
 const { page } = s;
 const settle = async (ms = 1800) => { await page.waitForLoadState('networkidle').catch(() => {}); await s.wait(ms); };
 const vis = (loc) => loc.locator('visible=true').first();

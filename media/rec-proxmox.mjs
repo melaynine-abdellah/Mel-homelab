@@ -3,7 +3,7 @@ import { open } from './studio.mjs';
 import { SENSITIVE } from './sensitive.mjs';
 
 const s = await open();
-await s.blur(SENSITIVE);
+await s.redact(SENSITIVE);
 const { page } = s;
 await page.goto('https://192.168.100.42:8006/', { waitUntil: 'networkidle' });
 await page.waitForSelector('.x-tree-node-text');

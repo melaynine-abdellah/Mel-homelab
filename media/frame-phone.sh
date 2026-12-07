@@ -13,7 +13,7 @@ for item in "$@"; do
   set -- $(node phone-frame.mjs 842 1920 phone/.frame/v.png)
   ffmpeg -loglevel error -y -i "$src" -i phone/.frame/v.png -filter_complex \
     "color=c=0x0d1117:s=16x16:r=30[bg];[bg][1]scale2ref[bg2][f];[bg2][0]overlay=$1:$2:shortest=1[v1];[v1][f]overlay=0:0,pad=ceil(iw/2)*2:ceil(ih/2)*2:color=0x0d1117,format=yuv420p[v]" \
-    -map "[v]" -c:v libx264 -crf 20 -preset slow -movflags +faststart "videos/$name.mp4"
+    -map "[v]" -c:v libx264 -crf 12 -preset slow -movflags +faststart "videos/$name.mp4"
   # GIF: 320 px wide screen, sped up, transparent around the phone
   set -- $(node phone-frame.mjs 320 729 phone/.frame/g.png)
   ffmpeg -loglevel error -y -i "$src" -i phone/.frame/g.png -filter_complex \

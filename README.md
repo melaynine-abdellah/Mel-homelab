@@ -27,9 +27,9 @@ through a Tailscale (WireGuard) mesh.
 
 <table>
   <tr>
-    <td align="center" width="33%"><img src="docs/assets/previews/proxmox.gif" width="100%"><br><b>Proxmox VE</b><br><sub>The host, its four containers and their live graphs</sub><br><a href="media/videos/proxmox.mp4">▶ Full video · 50 s</a></td>
-    <td align="center" width="33%"><img src="docs/assets/previews/coolify.gif" width="100%"><br><b>Coolify</b><br><sub>Projects, the running app, and the server it deploys to</sub><br><a href="media/videos/coolify.mp4">▶ Full video · 35 s</a></td>
-    <td align="center" width="33%"><img src="docs/assets/previews/lezrag.gif" width="100%"><br><b>Lezrag</b><br><sub>Servers, power, network, alerts and chat</sub><br><a href="media/videos/lezrag.mp4">▶ Full video · 89 s</a></td>
+    <td align="center" width="33%"><img src="docs/assets/previews/proxmox.gif" width="100%"><br><b>Proxmox VE</b><br><sub>The host, its four containers and their live graphs</sub><br><a href="media/videos/proxmox.mp4">▶ Full video · 59 s</a></td>
+    <td align="center" width="33%"><img src="docs/assets/previews/coolify.gif" width="100%"><br><b>Coolify</b><br><sub>Projects, the running app, and the server it deploys to</sub><br><a href="media/videos/coolify.mp4">▶ Full video · 38 s</a></td>
+    <td align="center" width="33%"><img src="docs/assets/previews/lezrag.gif" width="100%"><br><b>Lezrag</b><br><sub>Servers, power, network, alerts and chat</sub><br><a href="media/videos/lezrag.mp4">▶ Full video · 93 s</a></td>
   </tr>
 </table>
 
@@ -37,15 +37,15 @@ through a Tailscale (WireGuard) mesh.
 
 <table>
   <tr>
-    <td align="center" width="33%"><img src="docs/assets/previews/phone-servers.gif" width="260"><br><b>Servers and CLI</b><br><sub>Opening the app, the server room, a container, the overview, and read-only commands in the terminal</sub><br><a href="media/videos/phone-servers.mp4">▶ Full video · 66 s</a></td>
-    <td align="center" width="33%"><img src="docs/assets/previews/phone-lezrag.gif" width="260"><br><b>Lezrag</b><br><sub>Asking the agent for the server's status, then its faults and diagnoses with suggested fixes</sub><br><a href="media/videos/phone-lezrag.mp4">▶ Full video · 44 s</a></td>
+    <td align="center" width="33%"><img src="docs/assets/previews/phone-servers.gif" width="260"><br><b>Servers and CLI</b><br><sub>Opening the app, the server room, a container, the overview, and read-only commands in the terminal</sub><br><a href="media/videos/phone-servers.mp4">▶ Full video · 60 s</a></td>
+    <td align="center" width="33%"><img src="docs/assets/previews/phone-lezrag.gif" width="260"><br><b>Lezrag</b><br><sub>Asking the agent for the server's status, then its faults and diagnoses with suggested fixes</sub><br><a href="media/videos/phone-lezrag.mp4">▶ Full video · 50 s</a></td>
     <td align="center" width="33%"><img src="docs/assets/previews/phone-call.gif" width="260"><br><b>Lezrag calls</b><br><sub>Asked to call, it rings the phone, then talks and listens by voice (the video has no sound)</sub><br><a href="media/videos/phone-call.mp4">▶ Full video · 52 s</a></td>
   </tr>
 </table>
 
 <p align="center"><a href="https://github.com/melaynine-abdellah/Mel-homelab/releases/tag/lezrag-v1.0"><b>⬇ Download the Android app (APK)</b></a> · <a href="lezrag/"><b>Source code</b></a></p>
 
-<sub>Recorded by script, with sensitive text blurred before each frame is captured. See <a href="#recording">how</a>.</sub>
+<sub>Recorded by script, with sensitive text covered by black boxes before each frame is captured. See <a href="#recording">how</a>.</sub>
 
 <a id="machine"></a>
 
@@ -198,8 +198,9 @@ The full diagnosis of each one is in the [troubleshooting post-mortem](docs/buil
 ## <img src="docs/assets/icons/camera.svg" width="26" align="top"> Recording the videos
 
 The tour is recorded with Playwright in a headless Chromium, captured frame by frame and encoded to H.264 at 1080p.
-A drawn cursor glides between targets, and [`sensitive.mjs`](media/sensitive.mjs) blurs public and Tailscale IPs,
-e-mails, MAC addresses and anything that looks like a key before the frame is taken.
+A drawn cursor glides between targets, and every match of [`sensitive.mjs`](media/sensitive.mjs) (IP and MAC
+addresses, e-mails, accounts, public host names, keys) is covered by a solid black box drawn over the page before
+the frame is taken, so the video itself is never edited afterwards.
 
 ```bash
 cd media
@@ -219,8 +220,8 @@ node rec-lezrag.mjs     # in another terminal
 ```
 
 The phone videos are recorded with `adb shell screenrecord` while a script taps through the app (read-only
-screens and commands only), then cut and encoded with ffmpeg; the app drawer is blurred except for Lezrag's icon,
-and screens that show MAC addresses are cut out. [`frame-phone.sh`](media/frame-phone.sh) then puts each one in a
+screens and commands only), from a recording build of the app whose text function paints the same patterns as
+solid black boxes; the app drawer is blurred except for Lezrag's icon. [`frame-phone.sh`](media/frame-phone.sh) then puts each one in a
 phone frame drawn by [`phone-frame.mjs`](media/phone-frame.mjs).
 
 The images on this page are drawn by [`make-visuals.py`](media/make-visuals.py) and checked with `node render.mjs <file.svg>`.

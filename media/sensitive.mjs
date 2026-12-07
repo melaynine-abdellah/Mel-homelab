@@ -1,8 +1,12 @@
-// Text that must never appear in a recording: it is blurred wherever it shows.
+// Text that must never appear in a recording: a solid black box covers it wherever it shows.
 export const SENSITIVE = [
-  /\b100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.\d{1,3}\.\d{1,3}\b/, // Tailscale addresses
+  /\b(?:\d{1,3}\.){3}\d{1,3}(?::\d{2,5})?\b/, // IPv4 addresses, local ones too, with their port
+  /\b192\.168\.\d{1,3}\./, // a local address cut short by the layout
+  /\b(?=[0-9a-f:]*(?:::|[a-f]))[0-9a-f]{1,4}(?::{1,2}[0-9a-f]{0,4}){2,7}/i, // IPv6 addresses
+  /\b(?:[0-9a-f]{2}:){5}[0-9a-f]{2}\b/i, // MAC addresses
   /[\w.+-]+@[\w-]+\.[\w.]+/, // e-mail addresses
-  /\b(?!192\.168\.|10\.|127\.|0\.)(\d{1,3}\.){3}\d{1,3}\b/, // public IPv4 addresses
-  /\b([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}\b/, // MAC addresses
+  /\b\w+@(?:pam|pve)\b/, // Proxmox accounts
+  /[\w.-]*(?:duckdns\.org|sslip\.io|ts\.net)\b/, // public host names
+  /\borg_[0-9a-z]{20,}\b/, // account and organization IDs of model providers
   /tskey-|ghp_|github_pat_|sk-[A-Za-z0-9]{8}|BEGIN [A-Z ]*PRIVATE KEY/, // keys and tokens
 ];
