@@ -102,7 +102,7 @@ needs the owner's fingerprint on the call screen.
 **Full-duplex voice: it listens while it talks.** The microphone stays open for the whole call, so the owner can cut in
 at any moment, as on a real phone call, instead of waiting for a turn:
 
-<img src="docs/assets/lezrag-duplex.svg" alt="Animated timeline of a call: Lezrag lowers its voice under a short mm-hmm and carries on; when the owner talks over it, it stops after 0.7 s and listens; after a 0.3 s pause transcription already starts; while a tool runs it says One moment, checking; the answer is spoken sentence by sentence as it streams" width="100%">
+<img src="docs/assets/lezrag-voice-duplex.svg" alt="Animated timeline of a call: Lezrag lowers its voice under a short mm-hmm and carries on; when the owner talks over it, it stops after 0.7 s and listens; after a 0.3 s pause transcription already starts; while a tool runs it says One moment, checking; the answer is spoken sentence by sentence as it streams" width="100%">
 
 - **Echo cancelled.** Audio runs in voice-call mode with the phone's echo canceller and noise suppressor. While Lezrag is talking, a louder voice is needed to count, so its own voice never interrupts it.
 - **Speech detected on the phone.** A small on-device model (Silero VAD) finds where each of the owner's sentences starts and ends. There is no system speech recognizer, so there are no start and stop beeps.
@@ -117,7 +117,7 @@ Unreal Speech (English) or the phone's own voice as fallbacks.
 tools, and anything that changes the server waits for the owner's fingerprint on the call screen. It runs on any LLM,
 with failover, and a call can cost nothing.
 
-<img src="docs/assets/lezrag-voice-compare.svg" alt="The same interruption in three systems: Lezrag lowers its voice, stops after 0.7 s, starts transcribing at a 0.3 s pause and answers sentence by sentence, with 61 tools and fingerprint approval; a turn-based assistant does not hear the owner while it talks and answers only after a beep and a long wait; a native full-duplex model stops almost at once and answers from the audio" width="100%">
+<img src="docs/assets/lezrag-voice-systems.svg" alt="The same interruption in three systems: Lezrag lowers its voice, stops after 0.7 s, starts transcribing at a 0.3 s pause and answers sentence by sentence, with 61 tools and fingerprint approval; a turn-based assistant does not hear the owner while it talks and answers only after a beep and a long wait; a native full-duplex model stops almost at once and answers from the audio" width="100%">
 
 | | **Lezrag** | Turn-based voice assistants | Native full-duplex models (Moshi, OpenAI Realtime, Gemini Live) |
 |---|---|---|---|
@@ -128,7 +128,7 @@ with failover, and a call can cost nothing.
 | Cutting in | **Lowers its voice, stops after 0.7 s; a "mm-hmm" lets it go on** | Wait for the end, or press a button | Stops and listens |
 | Answer starts | **Sentence by sentence, transcription starts at a 0.3 s pause** | After the whole answer is written | Almost at once |
 
-<img src="docs/assets/lezrag-voice-cost.svg" alt="Cost of one minute of a call at December 2026 list prices: Lezrag on free tiers $0, Lezrag on paid Groq with the phone's voice about $0.008 to $0.012, with ElevenLabs about $0.026 to $0.03; Gemini 3.8 Live about $0.012, OpenAI gpt-realtime-2.1-mini about $0.015, gpt-realtime-2.1 about $0.048" width="100%">
+<img src="docs/assets/lezrag-voice-price.svg" alt="Cost of one minute of a call at December 2026 list prices: Lezrag on free tiers $0, Lezrag on paid Groq with the phone's voice about $0.008 to $0.012, with ElevenLabs about $0.026 to $0.03; Gemini 3.8 Live about $0.012, OpenAI gpt-realtime-2.1-mini about $0.015, gpt-realtime-2.1 about $0.048" width="100%">
 
 <details>
 <summary><b>How the cost was worked out</b></summary>
