@@ -20,9 +20,15 @@ plan and the design are in [PLAN.md](PLAN.md). The code and the command keep the
 | --- | --- | --- |
 | Read | Status, logs, Coolify, history | Runs straight away |
 | Reversible | Restart, stop, snapshot, redeploy a Coolify app | Runs, then sends you a notification of what it did |
-| Destructive | Force stop, restore a snapshot, delete a snapshot, edit a runbook | Sends you a request with Approve / Deny buttons, then takes an automatic snapshot, then runs |
+| Destructive | Force stop, restore a snapshot, delete a snapshot, edit a runbook | Sends you a request; you approve it in the app with your fingerprint, then it takes an automatic snapshot and runs |
 
 Lezrag never acts on its own container (202) and has no tool that deletes a container.
+
+<img src="../docs/assets/lezrag-tools.svg" alt="Lezrag's 85 tools by area and tier: 53 read, 19 reversible, 13 destructive" width="100%">
+
+The picture is drawn from the tool registry by [`media/make-visuals.py`](../media/make-visuals.py): run it again
+after adding a tool. How the app reaches the server, and what protects it, is in [SYSTEM_DESIGN.md](SYSTEM_DESIGN.md)
+(the app section) and in the main [README](../README.md#lezrag).
 
 ## What it needs from you
 
@@ -36,12 +42,14 @@ Lezrag never acts on its own container (202) and has no tool that deletes a cont
    Coolify › Keys & Tokens › API tokens with the read and deploy permissions, and put it in `COOLIFY_TOKEN`. After
    saving: `ssh mel pct exec 202 -- systemctl restart jarvis-api`.
 
-2. **ntfy on the phone:** subscribe to the `jarvis` topic on the server `http://CT202_IP`. The approval buttons
-   call `http://CT202_IP:8080`, so the phone must be on the home network or on Tailscale. Away from home, the app
-   can use the host's own Tailscale address, `http://HOST_TAILSCALE_IP:8080`: `deploy/host_ts_forward.sh` forwards
-   ports 8080 and 80 from there to CT 202, so the phone doesn't need "Use Tailscale subnets".
+2. **HTTPS on the tailnet (free):** in the Tailscale admin console, DNS page, keep MagicDNS on and enable
+   "HTTPS Certificates". Then `ssh mel 'bash -s' < deploy/host_ts_serve.sh`. It serves Lezrag with a real
+   Let's Encrypt certificate at `https://<host>.<tailnet>.ts.net` (API and web console) and ntfy at `:8443`, on the
+   tailnet only. In the app, set the server address to that name. Once the phone works over HTTPS, close the plain
+   HTTP ports with `ssh mel 'bash -s' < deploy/host_lan_lock.sh` (it also retires `host_ts_forward.sh`, the old
+   plain-HTTP way in). Until then, `http://CT202_IP:8080` and ntfy on `http://CT202_IP` still work.
 
-3. **The web console:** open `http://CT202_IP:8080` in a browser. It asks for the access token once; the token is
+3. **The web console:** open `https://<host>.<tailnet>.ts.net` in a browser. It asks for the access token once; the token is
    `JARVIS_API_TOKEN` in the secrets file. The next section describes it.
 
 ## The web console

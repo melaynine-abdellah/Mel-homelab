@@ -129,7 +129,7 @@ const EVENTS = () => [
   { at: 9.8, v: "mm-hmm", t: L("A short “mm-hmm”", "«أها» قصيرة"), d: L("A short sound from you doesn't stop it; it goes on.", "صوت قصير منك لا يوقفه؛ يكمل.") },
   { at: 15, v: "0.7 s", t: L("You cut in", "تقاطعه"), d: L("It listens while it talks, and stops within 0.7 s when you start speaking.", "يسمع وهو يتكلم، ويتوقف خلال 0.7 ث حين تبدأ الكلام.") },
   { at: 19.6, v: "0.3 s", t: L("A pause, then your words", "وقفة، ثم كلامك"), d: L("After 0.3 s of silence, what you said goes to the model.", "بعد 0.3 ث من الصمت، يذهب ما قلته إلى النموذج.") },
-  { at: 25, v: L("61 tools", "61 أداة"), t: L("It acts during the call", "يتصرف أثناء المكالمة"), d: L("It reads logs and status with any of its 61 tools while you talk.", "يقرأ السجلات والحالة بأي من أدواته الـ61 وأنتما تتحدثان.") },
+  { at: 25, v: L("85 tools", "85 أداة"), t: L("It acts during the call", "يتصرف أثناء المكالمة"), d: L("It reads logs and status with any of its 85 tools while you talk.", "يقرأ السجلات والحالة بأي من أدواته الـ85 وأنتما تتحدثان.") },
   { at: 31, v: L("Fingerprint", "بصمة"), t: L("Approve with your fingerprint", "وافق ببصمتك"), d: L("The restart waits for your fingerprint on the call screen.", "إعادة التشغيل تنتظر بصمتك على شاشة المكالمة.") },
   { at: 39, v: "$0", t: L("Hang up", "إنهاء المكالمة"), d: L("On free tiers the call costs nothing; it runs on any text LLM, with failover.", "على الطبقات المجانية لا تكلّف المكالمة شيئاً؛ تعمل على أي نموذج نصي، مع بديل تلقائي.") },
 ];

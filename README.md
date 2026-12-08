@@ -82,7 +82,7 @@ through a Tailscale (WireGuard) mesh.
 | 201 | `study-lab` | A sandbox for learning: Docker, nginx, PHP 8.2, Node 18, Python 3.11, with databases on localhost only. |
 | 202 | `lezrag` | Lezrag: its API and web console, the minute-by-minute monitor, home DNS, push notifications and the audit log. |
 
-**On the host:** a Tailscale subnet router, `host_helper` (the agent's only way in: a forced-command SSH key, every case named and logged), `lezrag-hw` (power from RAPL counters, temperatures, cooling profiles) and `lezrag-netd` (traffic and devices on the network).
+**On the host:** a Tailscale subnet router, `tailscale serve` (Lezrag over HTTPS on the tailnet), `host_helper` (the agent's only way in: a forced-command SSH key, every case named and logged), `lezrag-hw` (power from RAPL counters, temperatures, cooling profiles) and `lezrag-netd` (traffic and devices on the network).
 
 **Single source of truth:** each container's Proxmox tags and Notes describe it, so a new server appears in the app with its kind and description without any code change.
 
@@ -92,7 +92,31 @@ through a Tailscale (WireGuard) mesh.
 
 ## <img src="docs/assets/icons/brain.svg" width="26" align="top"> Lezrag, the agent that runs the server
 
-<img src="docs/assets/lezrag-highlights.svg" alt="61 tools, 3 permission tiers, 10-minute one-time approval tokens, 1-minute monitor cycle, secrets redacted, LLM failover, 2 clients, power per container" width="100%">
+<img src="docs/assets/lezrag-highlights.svg" alt="85 tools, 3 permission tiers, a 10-minute approval window with the fingerprint, 1-minute monitor cycle, secrets redacted, LLM failover, 2 clients, power per container" width="100%">
+
+### The toolbox
+
+Lezrag doesn't guess at the server: it acts through **85 tools**, and every one has a permission tier. Reading
+runs at once; anything that changes the server is logged and notified; anything destructive waits for the
+owner's fingerprint on the phone, and a container is snapshotted before it changes. The image below is drawn
+from the tool registry itself, so it always matches the code.
+
+<img src="docs/assets/lezrag-tools.svg" alt="Lezrag's 85 tools by area: Proxmox 16 (containers, snapshots, storage, forecasts), Coolify and sites 17 (apps, deploys, public links), network 19 (devices, traffic, DNS, firewall, captures), host and files 14 (logs, health, shell, read and edit files), memory and web 13 (facts, runbooks, alerts, search, tasks), power and cooling 3, phone calls 3. 53 read tools run at once, 19 reversible ones are logged and notified, 13 destructive ones wait for the fingerprint." width="100%">
+
+<details>
+<summary><b>How the app and the server talk, and what keeps it safe</b></summary>
+
+| Layer | What it does |
+| --- | --- |
+| **Transport** | HTTPS only, on the Tailscale network: `tailscale serve` on the host gives Lezrag a real Let's Encrypt certificate (`https://<host>.<tailnet>.ts.net`, ntfy on `:8443`). Its plain-HTTP ports are closed to the home network, the other containers and the subnet route. The app refuses plain HTTP to `*.ts.net`. Free: no paid service. |
+| **Who can call the API** | A Bearer token entered once in the app or the web console. The web terminal also needs a PIN. |
+| **Approvals** | A destructive action waits for the fingerprint in the app (or the PIN on the web), for up to 10 minutes. The push notification carries only the request id, never a token. |
+| **Push notifications** | Self-hosted ntfy refuses anonymous readers. Lezrag publishes with its own token; the app reads with a read-only one it gets from the API. |
+| **The agent itself** | Files that hold secrets (keys, env files, shell histories, `/proc/*/environ`…) are refused, links are resolved first. `web_fetch` opens only known documentation sites, recent search results and links the owner sent, never an internal address the owner didn't give, so a page or a log line can't make Lezrag send data out. Secrets are redacted before anything reaches a model. |
+
+Next on the list: per-device tokens kept in the Android Keystore, then a fingerprint the server checks itself.
+
+</details>
 
 <img src="docs/assets/lezrag-architecture.svg" alt="Inputs from the Android app, web console, CLI and MCP go through FastAPI to the agent loop, the LLM router and the tool registry; actions pass read, reversible or destructive tiers; the monitor runs without an LLM and pushes alerts through ntfy" width="100%">
 
@@ -117,15 +141,15 @@ Speech becomes text with Whisper on the server (through Groq by default). Lezrag
 Unreal Speech (English) or the phone's own voice as fallbacks.
 
 **Why it stands out.** Lezrag listens while it talks, as only the newest native voice models do, and on top of that
-**it can act on what it hears**: in the middle of a call it can read logs, restart a container or run any of its 61
+**it can act on what it hears**: in the middle of a call it can read logs, restart a container or run any of its 85
 tools, and anything that changes the server waits for the owner's fingerprint on the call screen. It runs on any LLM,
 with failover, and a call can cost nothing.
 
-<img src="docs/assets/lezrag-voice-systems.svg" alt="The same interruption in three systems: Lezrag lowers its voice, stops after 0.7 s, starts transcribing at a 0.3 s pause and answers sentence by sentence, with 61 tools and fingerprint approval; a turn-based assistant does not hear the owner while it talks and answers only after a beep and a long wait; a native full-duplex model stops almost at once and answers from the audio" width="100%">
+<img src="docs/assets/lezrag-voice-systems.svg" alt="The same interruption in three systems: Lezrag lowers its voice, stops after 0.7 s, starts transcribing at a 0.3 s pause and answers sentence by sentence, with 85 tools and fingerprint approval; a turn-based assistant does not hear the owner while it talks and answers only after a beep and a long wait; a native full-duplex model stops almost at once and answers from the audio" width="100%">
 
 | | **Lezrag** | Turn-based voice assistants | Native full-duplex models (Moshi, OpenAI Realtime, Gemini Live) |
 |---|---|---|---|
-| Acts during the call | **Yes: all 61 tools, fingerprint approval for changes** | Depends on the app | Depends on the app |
+| Acts during the call | **Yes: all 85 tools, fingerprint approval for changes** | Depends on the app | Depends on the app |
 | Model | **Any text LLM, with failover** | Fixed | One audio model |
 | Cost of a minute of call | **$0 on free tiers**, ≈ $0.008–0.03 paid | — | ≈ $0.012–0.048 |
 | Microphone while it talks | **On, echo cancelled** | Off | On |

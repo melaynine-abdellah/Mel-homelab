@@ -275,13 +275,116 @@ save("architecture", p)
 # ---------- Lezrag: by the numbers ----------
 p = svg(1200, 380)
 header(p, "Lezrag · by the numbers", "Built like production software, run on a desktop")
-hl = [("tools", "61", "tools it can call"), ("tiers", "3", "permission tiers, hard ceiling"),
-      ("key", "10 min", "one-time approval token"), ("clock", "1 min", "monitor cycle, no LLM"),
+hl = [("tools", "85", "tools it can call"), ("tiers", "3", "permission tiers, hard ceiling"),
+      ("key", "10 min", "approval window, fingerprint"), ("clock", "1 min", "monitor cycle, no LLM"),
       ("eye", "0", "secrets sent to a model"), ("route", "Failover", "across free LLM providers"),
       ("cube", "2", "clients, one isometric engine"), ("bolt", "Watts", "per container, from RAPL")]
 for i, (ic, big, lab) in enumerate(hl):
     p += stat((i % 4) * 302, 84 + (i // 4) * 148, 290, 134, big, lab, ic, 30)
 save("lezrag-highlights", p)
+
+# ---------- Lezrag's toolbox, read from the tool registry's source ----------
+import ast  # noqa: E402
+
+JARVIS = Path(__file__).resolve().parent.parent / "lezrag" / "jarvis"
+
+
+def registry_tools():
+    """Every @tool(...) in lezrag/jarvis: (name, domain, tier). Parsed, not imported, so no dependency is needed."""
+    out = []
+    for f in sorted(JARVIS.glob("*.py")):
+        for node_ in ast.walk(ast.parse(f.read_text(encoding="utf-8"))):
+            if not isinstance(node_, ast.FunctionDef):
+                continue
+            for d in node_.decorator_list:
+                if isinstance(d, ast.Call) and getattr(d.func, "id", "") == "tool" and d.args:
+                    kw = {k.arg: k.value for k in d.keywords}
+                    tier = kw["tier"].attr.lower() if "tier" in kw else "read"
+                    out.append((d.args[0].value, kw["domain"].value, tier))
+    return out
+
+
+TOOLS = registry_tools()
+DOMAINS = [  # (domain, icon, title, what it covers)
+    ("proxmox", "layers", "Proxmox", "containers, snapshots, storage, forecasts"),
+    ("coolify", "cube", "Coolify & sites", "apps, deploys, public links"),
+    ("network", "network", "Network", "devices, traffic, DNS, firewall, captures"),
+    ("host", "terminal", "Host & files", "logs, health, shell, read and edit files"),
+    ("memory", "book", "Memory & web", "facts, runbooks, alerts, search, tasks"),
+    ("hardware", "bolt", "Power & cooling", "watts per container, fan profile"),
+    ("phone", "phone", "Phone calls", "rings the owner, scheduled calls"),
+]
+CHIP_H, CHIP_GAP, CW, PAD = 26, 8, 591, 18
+
+
+def tool_chip(x, y, name, tier):
+    """read: plain outline · reversible: outline and a dot · destructive: strong outline and a lock."""
+    size = 12
+    lead = 14 if tier != "read" else 0
+    w = len(name) * size * 0.62 + 20 + lead
+    out = [f'<rect class="{"em" if tier == "destructive" else "chip"}" x="{x}" y="{y}" width="{w:.0f}" height="{CHIP_H}" '
+           f'rx="{CHIP_H / 2}" stroke-width="{1.4 if tier == "destructive" else 1}"/>']
+    if tier == "reversible":
+        out.append(f'<circle class="icf" cx="{x + 14}" cy="{y + CHIP_H / 2}" r="3.2"/>')
+    if tier == "destructive":
+        out.append(icon("lock", x + 7, y + 6, 14))
+    out.append(t(x + 10 + lead, y + 17.5, name, size, "fg" if tier == "destructive" else "mu",
+                 600 if tier == "destructive" else 500, mono=True))
+    return out, w
+
+
+def domain_card(x, y, dom, ic, title, what):
+    names = [(n, tr) for n, d, tr in TOOLS if d == dom]
+    order = {"read": 0, "reversible": 1, "destructive": 2}
+    names.sort(key=lambda a: order[a[1]])
+    parts, cx, cy = [], x + PAD, y + 74
+    for n, tr in names:
+        w = len(n) * 12 * 0.62 + 20 + (14 if tr != "read" else 0)
+        if cx + w > x + CW - PAD:
+            cx, cy = x + PAD, cy + CHIP_H + CHIP_GAP
+        c, w = tool_chip(cx, cy, n, tr)
+        parts += c
+        cx += w + CHIP_GAP
+    h = cy + CHIP_H + PAD - y
+    head = [box(x, y, CW, h), icon(ic, x + PAD, y + 18),
+            t(x + PAD + 34, y + 36, title, 17, "fg", 600),
+            t(x + CW - PAD, y + 36, str(len(names)), 22, "fg", 600, anchor="end"),
+            t(x + PAD, y + 60, what, 13)]
+    return head + parts, h
+
+
+def toolbox():
+    tiers = {k: sum(1 for _, _, tr in TOOLS if tr == k) for k in ("read", "reversible", "destructive")}
+    cards, heights = [], []
+    for dom, ic, title, what in DOMAINS:       # measure first
+        _, h = domain_card(0, 0, dom, ic, title, what)
+        heights.append(h)
+    col_y, placed = [150, 150], []
+    for i, (dom, ic, title, what) in enumerate(DOMAINS):   # into the shorter column, in reading order
+        c = 0 if col_y[0] <= col_y[1] else 1
+        placed.append((c, col_y[c], dom, ic, title, what))
+        col_y[c] += heights[i] + 18
+    H = max(col_y) + 22
+    p = svg(1200, H)
+    header(p, "Lezrag · the toolbox", f"{len(TOOLS)} tools, each with its permission tier",
+           "Read straight from the tool registry. The model sees only the tools its tier allows.")
+    lx = 0
+    for tr, label in (("read", f"read · runs at once ({tiers['read']})"),
+                      ("reversible", f"reversible · runs, logged, owner notified ({tiers['reversible']})"),
+                      ("destructive", f"destructive · fingerprint first, then a snapshot ({tiers['destructive']})")):
+        c, w = tool_chip(lx, 100, "tool", tr)
+        p += c
+        p.append(t(lx + w + 10, 118, label, 13))
+        lx += w + 10 + len(label) * 13 * 0.5 + 34
+    for c, y, dom, ic, title, what in placed:
+        parts, _ = domain_card(c * (CW + 18), y, dom, ic, title, what)
+        p += parts
+    p.append(t(0, H - 14, "No tool can delete a container or touch Lezrag's own container. Files that hold secrets are "
+                          "refused, and web_fetch opens only known sites or links the owner sent.", 13))
+    save("lezrag-tools", p)
+
+
+toolbox()
 
 # ---------- Lezrag architecture ----------
 p = svg(1200, 600)
@@ -290,20 +393,20 @@ header(p, "Lezrag · how it thinks and acts", "An agent that can run the server,
 for y, a, b in [(110, "Android app", "Kotlin · Jetpack Compose"), (190, "Web console", "plain JS · Canvas 2D"),
                 (270, "CLI · MCP", "any MCP client"), (404, "Timer", "every minute")]:
     p += node(0, y, 196, 66, a, [b])
-p += node(236, 110, 190, 146, "FastAPI", ["/api/app · /api/chat", "streams thinking,", "steps and answer live", "Bearer token + PIN"])
+p += node(236, 110, 190, 146, "FastAPI", ["/api/app · /api/chat", "streams thinking,", "steps and answer live", "HTTPS · token + PIN"])
 p += node(236, 284, 190, 90, "Agent loop", ["plans, calls tools,", "reads the results"])
 p += node(236, 404, 190, 106, "Monitor", ["no LLM needed:", "alerts keep working", "offline or out of quota"])
 p += node(466, 110, 260, 146, "LLM router", ["LiteLLM, free providers", "Groq → Gemini → OpenRouter…", "switches before a 429,", "secrets redacted first"])
-p += node(466, 284, 260, 90, "Tool registry", ["61 tools: Proxmox, Coolify,", "network, power, phone, memory"])
+p += node(466, 284, 260, 90, "Tool registry", ["85 tools: Proxmox, Coolify,", "network, power, phone, memory"])
 p += node(466, 404, 260, 106, "Auto-diagnosis", ["on every new alert,", "read-only tools only,", "explains the likely cause"])
 for y, name, desc, h in [(110, "1 · READ", "runs at once", 62), (184, "2 · REVERSIBLE", "runs, is logged, owner is notified", 62),
-                         (258, "3 · DESTRUCTIVE", "approval press → one-time token (10 min)", 116)]:
+                         (258, "3 · DESTRUCTIVE", "fingerprint on the phone (10-min window)", 116)]:
     p.append(box(766, y, 434, h, "em" if name.startswith("3") else "card"))
     p.append(t(786, y + 26, name, 12, "fg", 700, spacing=1.5))
     p.append(t(786, y + 47, desc, 14))
 p.append(t(786, 325, "→ automatic snapshot → runs", 14))
 p.append(t(786, 350, "no tool can delete a container or touch CT 202", 12.5))
-p += node(766, 404, 434, 106, "ntfy push", ["native notification on the phone,", "with Approve / Deny buttons;", "on fault and on recovery only"])
+p += node(766, 404, 434, 106, "ntfy push", ["native notification on the phone,", "token-only, no secret inside;", "on fault and on recovery only"])
 p.append(box(0, 540, 1200, 52, "card"))
 p.append(icon("disk", 18, 554))
 p.append(t(56, 571, "SQLite audit trail: every tool call, event, approval, fact, power and network sample. Every host call also in journald.", 14))

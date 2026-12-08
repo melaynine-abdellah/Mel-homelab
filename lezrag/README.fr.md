@@ -21,9 +21,15 @@ nom du projet, `jarvis`.
 | --- | --- | --- |
 | Lecture | État, journaux, Coolify, historique | S'exécute aussitôt |
 | Réversible | Redémarrage, arrêt, instantané, redéploiement d'une application Coolify | S'exécute, puis vous notifie de ce qu'il a fait |
-| Destructeur | Arrêt forcé, restauration ou suppression d'un instantané, modification d'un runbook | Vous envoie une demande avec des boutons Approuver / Refuser, prend un instantané automatique, puis s'exécute |
+| Destructeur | Arrêt forcé, restauration ou suppression d'un instantané, modification d'un runbook | Vous envoie une demande ; vous l'approuvez dans l'application avec votre empreinte, puis il prend un instantané automatique et s'exécute |
 
 Lezrag n'agit jamais sur son propre conteneur (202) et n'a aucun outil pour supprimer un conteneur.
+
+<img src="../docs/assets/lezrag-tools.svg" alt="Les 85 outils de Lezrag par domaine et par niveau : 53 en lecture, 19 réversibles, 13 destructifs" width="100%">
+
+L'image est tirée du registre des outils par [`media/make-visuals.py`](../media/make-visuals.py) : la relancer après
+l'ajout d'un outil. Comment l'application joint le serveur, et ce qui la protège, est décrit dans
+[SYSTEM_DESIGN.md](SYSTEM_DESIGN.md) (la partie application) et dans le [README](../README.fr.md#lezrag) principal.
 
 ## Ce dont il a besoin
 
@@ -37,12 +43,15 @@ Lezrag n'agit jamais sur son propre conteneur (202) et n'a aucun outil pour supp
    Coolify › Keys & Tokens › API tokens avec les permissions read et deploy, et se place dans `COOLIFY_TOKEN`. Après
    l'enregistrement : `ssh mel pct exec 202 -- systemctl restart jarvis-api`.
 
-2. **ntfy sur le téléphone :** s'abonner au sujet `jarvis` sur le serveur `http://CT202_IP`. Les boutons d'approbation
-   appellent `http://CT202_IP:8080` : le téléphone doit donc être sur le réseau de la maison ou sur Tailscale. Hors de
-   la maison, l'application peut utiliser l'adresse Tailscale de l'hôte, `http://IP_TAILSCALE_HOTE:8080` :
-   `deploy/host_ts_forward.sh` y renvoie les ports 8080 et 80 vers le CT 202, sans « Use Tailscale subnets » sur le téléphone.
+2. **HTTPS sur le tailnet (gratuit) :** dans la console d'administration Tailscale, page DNS, garder MagicDNS et activer
+   « HTTPS Certificates ». Puis `ssh mel 'bash -s' < deploy/host_ts_serve.sh`. Lezrag est alors servi avec un vrai
+   certificat Let's Encrypt sur `https://<hote>.<tailnet>.ts.net` (API et console web), et ntfy sur `:8443`, sur le
+   tailnet uniquement. Dans l'application, mettre ce nom comme adresse du serveur. Quand le téléphone marche en HTTPS,
+   fermer les ports HTTP en clair avec `ssh mel 'bash -s' < deploy/host_lan_lock.sh` (il retire aussi
+   `host_ts_forward.sh`, l'ancien accès en clair). D'ici là, `http://CT202_IP:8080` et ntfy sur `http://CT202_IP`
+   marchent encore.
 
-3. **La console web :** ouvrir `http://CT202_IP:8080` dans un navigateur. Elle demande une seule fois le jeton
+3. **La console web :** ouvrir `https://<hote>.<tailnet>.ts.net` dans un navigateur. Elle demande une seule fois le jeton
    d'accès, qui est `JARVIS_API_TOKEN` dans le fichier des secrets. La section suivante la décrit.
 
 ## La console web

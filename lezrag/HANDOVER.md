@@ -19,6 +19,18 @@ Read this first in a new session. It is the state as of **2026-12-06**. For how 
 - Public name `<name>.duckdns.org` (DuckDNS). Its HTTPS certificate is self-signed (Let's Encrypt was never issued).
 - Tailscale subnet routing on the host (unchanged).
 - Backups taken before the restructure: `/var/lib/vz/dump/*2026_12_05-18*` on the host.
+- **Disks:**
+  - `sda`: WD10EZEX, 1 TB, serial WD-WCC6Y1FP79T5. The system and the containers (LVM thin). **Never touch it.**
+  - `sdb`: HGST HTS545050A7E680, 500 GB laptop disk, serial TMA55C3508LT2L. The backup disk since 2026-12-07.
+- **About sdb:** it came from an old Windows machine. On 2026-12-07 it was wiped in GParted, zero-filled (the 8 pending sectors were rewritten and went to 0; SMART PASSED), then given one GPT partition with ext4, label `backup`.
+  - **Mount:** `/mnt/backup`, from fstab by UUID with `nofail`, so a missing disk doesn't stop the boot.
+- **Backups (since 2026-12-07):**
+  - **Storage:** Proxmox storage `backup` (dir, `is_mountpoint yes`, so nothing is written to the root disk if sdb isn't mounted).
+  - **Pruning:** keep 7 daily, 4 weekly and 3 monthly.
+  - **Job:** `nightly-all` at 03:00 backs up every container (snapshot mode, zstd, the note is the guest's name).
+  - **First run:** 2026-12-07, 8.7 GB for the four containers in about 10 minutes; the archives tested intact with `zstd -t`.
+  - **Lezrag:** `JARVIS_BACKUP_MAX_AGE_H=26` raises `backup.<vmid>` when a container's newest backup is older than that.
+  - **How Lezrag reads them:** with the host helper's read-only `backups` command (`proxmox.storage_content` → `_backup_volumes`, cached a minute). Proxmox lists a backup file only to whoever has VM.Backup, a write privilege its API token deliberately lacks.
 
 ## 3. The four servers (LXC containers)
 
@@ -35,7 +47,6 @@ Each has Proxmox tags and Notes with `en:` and `ar:` lines; the app reads these 
 - **Original Traefik compose:** `/data/coolify/proxy/docker-compose.yml.before-nginx` on CT 100.
 - **Restructure scripts:** `deploy/restructure/` (common.sh with `rename_ct`/`describe_ct`, and one script per server). Also copied to `/root/restructure` on the host.
 - **Live service list** (`/etc/jarvis/jarvis.env` in CT 202): `apps-front .49:80, apps-https .49:443, coolify .49:8000, mariadb .50:3306, postgres .50:5432, redis .50:6379, filebrowser .50:8080`.
-  - ⚠️ `deploy/jarvis.env` in the repo is outdated: it still lists minio and laravel. The live file is correct; sync the repo copy before redeploying it.
 - **Command guides (2026-12-06):** every server (the host and the four containers) has `/root/COMMANDS.md`, the commands the owner may need, each with its useful options. They're read with `cmds`, searched with `cmds <word>`, and `cmds -l` lists the sections. The source is in `homelab/commands/` (the homelab repo); edit it there and run `homelab/commands/deploy.sh`.
 - **Idle CPU (measured 2026-12-06):**
   - **The whole host:** about 29% of one core (about 7% of the four).
@@ -54,14 +65,46 @@ Each has Proxmox tags and Notes with `en:` and `ar:` lines; the app reads these 
    ```bash
    ssh -t mel "pct exec 100 -- cloudflared service install <TOKEN>"
    ```
-2. **Real HTTPS certificate** (Let's Encrypt): not done.
+2. **HTTPS for Lezrag on the tailnet** (2026-12-08, phase 1 of hardening the app ↔ server link; free):
+   - **Done in the code:** `deploy/host_ts_serve.sh` (tailscale serve on the host: `https://<host>.<tailnet>.ts.net`
+     → CT 202 :8080, `:8443` → ntfy :80; sets `JARVIS_API_PUBLIC_URL` and ntfy's `base-url`), `deploy/host_lan_lock.sh`
+     (nftables on the host: drops TCP 80/8080 to CT 202 from the LAN, the other containers and the Tailscale subnet
+     route; the host's own traffic still passes), and the app (`normalizeServer` turns a `.ts.net` name into https
+     with no port, `ntfyBase` uses `:8443` over https, `network_security_config.xml` refuses plain HTTP to `*.ts.net`,
+     Settings warns when the address is not encrypted). The rules were checked on the host with count-only copies.
+   - **Live since 2026-12-08:** HTTPS certificates are on in the tailnet, `host_ts_serve.sh` and `host_lan_lock.sh` have
+     run, and the old `lezrag-ts-forward` is gone. Checked: the phone app (address `https://<host>.<tailnet>.ts.net`,
+     Tailscale on with "Use Tailscale DNS") loads, and its API and ntfy connections come from `tailscaled`. Plain HTTP
+     to CT 202 :80/:8080 is refused from the Mac (subnet route and the host's tailnet name) and from CT 100. The host
+     itself, HTTPS and DNS on :53 still work. Undo the lock with `systemctl disable --now lezrag-lan-lock` on the host.
+   - **The phone needs Tailscale on** (always-on VPN recommended), or the app can't reach Lezrag at all.
+   - **Not touched:** `/api/app/ntfy` still answers `scheme://host` from `JARVIS_API_PUBLIC_URL` (no port); the app
+     doesn't use it.
+   - **Security fixes, same day (deployed, checked on the phone):**
+     - **Approvals:** the ntfy buttons no longer carry `?t=<token>`, and `/approvals/{id}/approve|deny` are gone (404).
+       Before, anyone who could read ntfy could approve without the fingerprint. Decisions go only through
+       `/api/app/approvals/…` (fingerprint) and `/api/web/approvals/…` (PIN).
+     - **ntfy:** `auth-default-access: deny-all`. Jarvis publishes and listens with `NTFY_TOKEN` (user `jarvis`), and the
+       app reads with `NTFY_READ_TOKEN` (user `phone`, read-only, created by install.sh). The app gets it from
+       `/api/app/ntfy` behind the API token and fetches a fresh one after a 401/403.
+     - **web_fetch** (`tools_web.check_fetch`) opens only documentation sites (`DOCS`, plus `JARVIS_FETCH_ALLOW`), hosts
+       from recent web_search results, and hosts the owner wrote (`trust_text`, from `Agent.run` for the sources in
+       `OWNER_SOURCES`). It refuses internal addresses unless the owner wrote them, and checks every redirect. This
+       closes the "page tells the model to send a secret to evil.example" path. Remaining gap: "Ask Lezrag" from the
+       in-app browser sends page details as the owner's message, so a link inside them counts as written by the owner.
+     - **File tools:** a much wider `_SECRET` list (env files, `/proc/*/environ`, shell histories, Tailscale state,
+       docker `config.v2.json`, cloud logins, `*.pem`, names with secret/credential/password). `_real` resolves links
+       on the target before reading, globbing or grepping.
+     - **Tests:** `tests/test_new_tools.py` › `Exfiltration`.
+   - **Next phases:** per-device short-lived tokens stored with the Android Keystore; then a Keystore key that needs
+     the fingerprint, so the server itself checks it before destructive actions.
 3. **Coolify API token for Lezrag:** `COOLIFY_TOKEN` in `/etc/jarvis/secrets.env` (CT 202) is empty, so every Coolify and
    site tool fails with "COOLIFY_TOKEN is not set". The owner creates one in Coolify (Keys & Tokens → API tokens, with
    write and deploy permission), writes it there over SSH, then runs `pct exec 202 -- systemctl restart jarvis-api`.
 
 ## 4. Lezrag (the agent, CT 202)
 
-- **Code:** `jarvis/jarvis/` (Python package). Main parts:
+- **Code:** `homelab/lezrag/jarvis/` (Python package), in the homelab git repository. This is the only copy: the old `jarvis/` folder beside `homelab/` was renamed `jarvis-old/` on 2026-12-07 and keeps only the model file and screenshots. Main parts:
   - `agent.py`, `monitor.py`, `api.py`, `app_api.py` (the phone app's routes under `/api/app/...`)
   - Tools: `tools_proxmox.py`, `tools_coolify.py`, `tools_host.py`, `tools_net.py`, `tools_hw.py`, `tools_phone.py`, `tools_memory.py`
 - **Permission tiers:** read, then REVERSIBLE (acts and notifies), then destructive (asks for approval first). It never acts on CT 202 itself.
@@ -79,9 +122,11 @@ Each has Proxmox tags and Notes with `en:` and `ar:` lines; the app reads these 
   - **Anything that changes something** (or that the rules can't judge: unknown program, `;`, `>`, `$(…)`) becomes a `run_command` approval with source `chat-cmd`: the usual card. After the decision, `/api/chat/approval` answers with the output itself, again without the LLM (`direct.decision_text`). Its phone notices come without sound (`approvals.TYPED`), since the owner is looking at the card.
   - **Refused, with a reason:** interactive programs (htop, nano, `docker exec -it`), ones that never end (`tail -f`, `journalctl -f`, `ping` over 20), and anything naming secrets (secrets.env, `.ssh/`, keys, passwords on the command line).
   - **The app and web page** show a reply that starts with `$ ` as a terminal: monospace, sideways scroll, left to right, no 👍/👎 (`CommandBubble` in `ChatScreen.kt`, `cmdHtml` in `app.js`).
-  - **Tests:** the parser cases live in the session's scratch script (118 cases). Re-check a change with a few messages through `/api/chat` from inside CT 202.
-- **Deploy:** run from `jarvis/`:
+  - **Tests:** `tests/test_direct.py` (run from `lezrag/`: `python3 -m unittest discover -s tests -v`; no packages needed). It checks everyday commands stay READ, and that commands that change something are never READ. Add cases with every new rule. `deploy.sh` and the deploy command below run it first.
+  - **Fixed 2026-12-07:** the lexer took `#` inside a word as a comment, so `ls a#; reboot` was judged READ while bash ran the reboot without approval (`lex.commenters = ""` now). Also closed: `su -c "a; b"`, sqlite3 `.shell`/`writefile()`, `git -c`/`grep -O`/`--output`, SQL that writes from a SELECT or `EXPLAIN ANALYZE`, mariadb `--init-command`, psql `-o`/`-f`, curl `--request=`/`-D`/`-c`, `npm audit fix`, `dpkg -i … -l`, `tree -o`, `hostname --file`, `uniq IN OUT`, `docker exec --detach-keys`, redis `MEMORY PURGE`; `dmesg -w` is refused.
+- **Deploy:** run from `homelab/lezrag/`:
   ```bash
+  python3 -m unittest discover -s tests -q || exit 1
   find jarvis -name __pycache__ -prune -exec rm -r {} +
   COPYFILE_DISABLE=1 tar --exclude '__pycache__' --exclude 'jarvis-screens' --exclude 'jarvis-screens.zip' --exclude 'android' --exclude '*.gguf' -czf - . | ssh -o BatchMode=yes mel "pct exec 202 -- sh -c 'rm -rf /opt/jarvis/src && mkdir -p /opt/jarvis/src && tar -xzf - -C /opt/jarvis/src 2>/dev/null && /opt/jarvis/venv/bin/pip install -q --no-deps --force-reinstall /opt/jarvis/src && systemctl restart jarvis-api'"
   ```
@@ -110,7 +155,7 @@ The plan is to fine-tune a small model (Qwen3.5-2B) on Lezrag's own work, then r
   - **What was stopped:** `llama-lezrag` on study-lab is stopped, and nothing listens on port 8090.
   - **What's left on disk:**
     - `/opt/llm` on study-lab (1.4 GB).
-    - `Qwen3.5-2B.Q4_K_M.gguf` in `jarvis/` on the Mac.
+    - `Qwen3.5-2B.Q4_K_M.gguf` in `jarvis-old/` on the Mac.
     - `lezrag-ft/` in the owner's Google Drive.
   - **Still running:** the training-data collection on CT 202 (`trajectories.py`, the 👍/👎 buttons). It keeps recording runs.
   - **Phone mode (studied, not built):** the phone is a Redmi 13x (MT6769, 2× A75 + 6× A55, 7.5 GB RAM). It has the memory, but by estimate it is 3–5× slower than study-lab, too slow for Lezrag's 6,500-token prompt.
@@ -167,6 +212,29 @@ The plan is to fine-tune a small model (Qwen3.5-2B) on Lezrag's own work, then r
 - **Lezrag tools:** `hardware_status`, `power_history`, `set_cooling_profile` (REVERSIBLE).
 - **API:** `GET /api/app/hardware?minutes=N` and `POST /api/app/hardware/profile`.
 
+### Storage, forecasts and the time machine (2026-12-07)
+
+- **Storage (`tools_storage.py`):** `overview()` returns:
+  - every physical disk with SMART (cached 5 min), its role (system / backup / spare) and a state ok / warn / bad;
+  - Proxmox's storages and the thin pool (data, metadata, and how much is promised to containers);
+  - each container's disk and the backups per container.
+  - **History:** `sample()` keeps an hourly `stor_hist` (thin data/meta %, SMART counters per disk serial; 365 days). The monitor calls it.
+  - **Tool:** `storage_overview`. **API:** `GET /api/app/storage`.
+- **Forecasts (`forecast.py`):** a Theil-Sen slope (one-off jumps don't inflate it) and days to the limit.
+  - **What it covers:** storages, the system disk, thin metadata, each container's disk, memory leaks (rising 3 days with r² ≥ 0.6), SMART counters rising this week, daily heat peaks, and the internet line's bad hours (`lezrag-net wan-hours`).
+  - **Levels:** crit ≤ 7 days, warn ≤ 30, info, ok.
+  - **Cache and alerts:** computed hourly and cached in kv `forecast.cache`, together with the language its text was written in. A crit becomes a `forecast.<key>` alert, and the morning summary lists what is due.
+  - **Tool:** `forecasts`. **API:** `GET /api/app/forecast[?refresh=1]`.
+- **Time machine (`timeline.py`):** frames from Proxmox's graphs (host and each container), the `hw` table, the internet pings and the event log. Alerts already firing at the start come as `initial`.
+  - **Steps:** one frame a minute for 1, 6 or 24 h; every 30 min for 7 days.
+  - **API:** `GET /api/app/timeline?hours=1|6|24|168`, gzipped (a day is ~320 KB raw, ~32 KB sent).
+  - **Tool:** `server_at(minutes_ago | time=HH:MM)` answers "what was happening at 17:00 yesterday".
+- **Web page:** `web/insights.js` holds the Storage and Forecasts pages (dock) and the time machine (a button on the home drawing; the bar replays the scene, the figures and the alerts at that moment).
+- **App (`ui/Insights.kt`):**
+  - `StorageScreen` and `ForecastScreen` (`Screen.Storage` / `Screen.Forecast`), plus the `Tab.STORAGE` / `Tab.FORECAST` tabs (off by default).
+  - **Ways in:** two cards on the Overview page (`InsightLinks`), and the Disk figure on home opens Storage.
+  - **The time machine:** `TimeMachine` replaces the home's node, containers and power with the frame's (`pastNode`, `pastCts`, `pastHw`), and `TimeMachineBar` sits on the drawing.
+
 ### Sites from a repository link (`tools_sites.py`, 2026-12-08)
 
 - **What it does:** the owner sends a GitHub link; Lezrag creates the app in Coolify (project "Lezrag sites",
@@ -199,12 +267,12 @@ The plan is to fine-tune a small model (Qwen3.5-2B) on Lezrag's own work, then r
 - **Not taken:** opencode's own sessions, subagents, skills, artifacts, images, video and MCP-resource tools.
 - **Tests:** `tests/test_new_tools.py`.
 
-## 5. The Android app (`jarvis/android`, package `com.mel.jarvis`)
+## 5. The Android app (`homelab/lezrag/android`, package `com.mel.jarvis`)
 
 - **Build and install:**
   ```bash
   export JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home
-  cd jarvis/android && ./gradlew -q assembleDebug
+  cd homelab/lezrag/android && ./gradlew -q assembleDebug
   adb -s <device-id> install -r app/build/outputs/apk/debug/app-debug.apk
   adb -s <device-id> shell monkey -p com.mel.jarvis -c android.intent.category.LAUNCHER 1
   ```
@@ -310,5 +378,4 @@ Rebuilt on 2026-12-06 to match the app. It has no build step: plain files, loade
 - **Pending, waiting on the owner:** the Cloudflare token and the Let's Encrypt certificate (section 3).
 - **Not verified on screen:** the latest version of the power unit (the floor cabinet). The phone was in use when it was installed.
 - **Possible overlap:** the lezrag card may partly cover nearby elements in the illustration. Check it with a screenshot.
-- **Repo copy out of date:** sync `deploy/jarvis.env` in the repo with the live copy.
-- `jarvis/` isn't a git repository: there's no history or commits. Consider `git init` and a first commit.
+- **Repo copy of `deploy/jarvis.env`:** synced with the live file on 2026-12-07 (it is git-ignored, so it stays on the Mac).

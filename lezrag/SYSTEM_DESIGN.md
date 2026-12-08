@@ -141,7 +141,12 @@ flowchart TB
     ST --> API[Api in Core.kt<br/>Bearer token]
 ```
 
-- **Auth:** a Bearer token that the owner enters once. The terminal is also locked behind a PIN (`web_api.py`: `/unlock`).
+- **Transport:** HTTPS on the tailnet: `tailscale serve` on the host (`deploy/host_ts_serve.sh`) with a Let's Encrypt
+  certificate, `https://<host>.<tailnet>.ts.net` for the API and `:8443` for ntfy. `deploy/host_lan_lock.sh` closes
+  CT 202's plain-HTTP ports (80, 8080) to everything but the host. The app refuses plain HTTP to `*.ts.net`
+  (`network_security_config.xml`).
+- **Auth:** a Bearer token that the owner enters once. ntfy refuses anonymous readers; the app reads with a
+  read-only ntfy token from `/api/app/ntfy`. Approval notifications carry only the request id, never a token. The terminal is also locked behind a PIN (`web_api.py`: `/unlock`).
 - **Notifications:** `PushService` keeps one connection to self-hosted ntfy (topic `jarvis`) instead of the ntfy app. It depends on reaching it over the LAN or Tailscale. On Tailscale the app can use the host's own address: `lezrag-ts-forward.service` (from `deploy/host_ts_forward.sh`) forwards ports 8080 and 80 that arrive on `tailscale0` to CT 202, so the phone needs no subnet routes.
 - **The illustration (`IsoScene`):**
   - A 20×20 floor: the main server in the middle, the router at the back, and servers at fixed places (7) then a ring.
@@ -165,7 +170,7 @@ The same features in plain HTML, CSS and JS (`jarvis/web`, no build step), on th
 
 ## 6. Security
 
-- **Access from outside:** Tailscale (for management), plus DuckDNS / a Cloudflare Tunnel (pending) for the apps only. No management port is open to the internet.
+- **Access from outside:** Tailscale (for management, Lezrag over HTTPS with `tailscale serve`), plus DuckDNS / a Cloudflare Tunnel (pending) for the apps only. No management port is open to the internet.
 - **Secrets:** `/etc/jarvis/secrets.env` (640 root:jarvis) and `/root/credentials.txt` in CT 200. They're never printed, never sent to a model, and never typed by Claude into an interface.
 - **Audit:** every tool call goes to SQLite, and every host call to the host's journald.
 - **Approval:** a one-time token that expires after 10 minutes, then a snapshot, then the action.

@@ -11,7 +11,7 @@
 <text class="fg" x="0" y="52" font-size="24" font-weight="600" text-anchor="start">Built like production software, run on a desktop</text>
 <rect class="card" x="0" y="84" width="290" height="134" rx="10" stroke-width="1"/>
 <g class="ic" transform="translate(20,106) scale(1.000)" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0 5 5l-9.4 9.4a2.1 2.1 0 0 1-3-3z"/><path d="M14.7 6.3 17.5 3.5a4 4 0 0 1 3 3l-2.8 2.8"/></g>
-<text class="fg" x="20" y="166" font-size="30" font-weight="600" text-anchor="start">61</text>
+<text class="fg" x="20" y="166" font-size="30" font-weight="600" text-anchor="start">85</text>
 <text class="mu" x="20" y="198" font-size="14" font-weight="400" text-anchor="start">tools it can call</text>
 <rect class="card" x="302" y="84" width="290" height="134" rx="10" stroke-width="1"/>
 <g class="ic" transform="translate(322,106) scale(1.000)" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4" rx="1"/><rect x="3" y="10" width="13" height="4" rx="1"/><rect x="3" y="16" width="8" height="4" rx="1"/></g>
@@ -20,7 +20,7 @@
 <rect class="card" x="604" y="84" width="290" height="134" rx="10" stroke-width="1"/>
 <g class="ic" transform="translate(624,106) scale(1.000)" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M14.5 8.5l2 2"/></g>
 <text class="fg" x="624" y="166" font-size="30" font-weight="600" text-anchor="start">10 min</text>
-<text class="mu" x="624" y="198" font-size="14" font-weight="400" text-anchor="start">one-time approval token</text>
+<text class="mu" x="624" y="198" font-size="14" font-weight="400" text-anchor="start">approval window, fingerprint</text>
 <rect class="card" x="906" y="84" width="290" height="134" rx="10" stroke-width="1"/>
 <g class="ic" transform="translate(926,106) scale(1.000)" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></g>
 <text class="fg" x="926" y="166" font-size="30" font-weight="600" text-anchor="start">1 min</text>

@@ -84,7 +84,7 @@ port n'est ouvert sur la box ; l'accès à distance passe par un réseau maillé
 | 201 | `study-lab` | Un bac à sable pour apprendre : Docker, nginx, PHP 8.2, Node 18, Python 3.11, avec des bases de données en local uniquement. |
 | 202 | `lezrag` | Lezrag : son API et sa console web, la surveillance minute par minute, le DNS de la maison, les notifications push et le journal d'audit. |
 
-**Sur l'hôte :** un routeur de sous-réseau Tailscale, `host_helper` (le seul accès de l'agent : une clé SSH à commande forcée, chaque cas nommé et journalisé), `lezrag-hw` (la consommation d'après les compteurs RAPL, les températures, les profils de refroidissement) et `lezrag-netd` (le trafic et les appareils du réseau).
+**Sur l'hôte :** un routeur de sous-réseau Tailscale, `tailscale serve` (Lezrag en HTTPS sur le tailnet), `host_helper` (le seul accès de l'agent : une clé SSH à commande forcée, chaque cas nommé et journalisé), `lezrag-hw` (la consommation d'après les compteurs RAPL, les températures, les profils de refroidissement) et `lezrag-netd` (le trafic et les appareils du réseau).
 
 **Une seule source de vérité :** les tags et les notes Proxmox de chaque conteneur le décrivent, si bien qu'un nouveau serveur apparaît dans l'application avec son type et sa description sans modifier le code.
 
@@ -94,7 +94,31 @@ port n'est ouvert sur la box ; l'accès à distance passe par un réseau maillé
 
 ## <img src="docs/assets/icons/brain.svg" width="26" align="top"> Lezrag, l'agent qui gère le serveur
 
-<img src="docs/assets/lezrag-highlights.svg" alt="61 outils, 3 niveaux de permission, jetons d'approbation à usage unique de 10 minutes, cycle de surveillance d'une minute, secrets masqués, bascule entre LLM, 2 clients, consommation par conteneur" width="100%">
+<img src="docs/assets/lezrag-highlights.svg" alt="85 outils, 3 niveaux de permission, 10 minutes pour approuver avec l'empreinte, cycle de surveillance d'une minute, secrets masqués, bascule entre LLM, 2 clients, consommation par conteneur" width="100%">
+
+### La boîte à outils
+
+Lezrag ne devine pas : il agit sur le serveur à travers **85 outils**, et chacun a son niveau de permission. La
+lecture s'exécute tout de suite ; ce qui modifie le serveur est journalisé et notifié ; ce qui est destructif
+attend l'empreinte du propriétaire sur le téléphone, et le conteneur est sauvegardé (snapshot) avant le
+changement. L'image ci-dessous est tirée du registre des outils lui-même : elle suit toujours le code.
+
+<img src="docs/assets/lezrag-tools.svg" alt="Les 85 outils de Lezrag par domaine : Proxmox 16, Coolify et sites 17, réseau 19, hôte et fichiers 14, mémoire et web 13, énergie et refroidissement 3, appels 3. 53 outils de lecture s'exécutent tout de suite, 19 réversibles sont journalisés et notifiés, 13 destructifs attendent l'empreinte." width="100%">
+
+<details>
+<summary><b>Comment l'application parle au serveur, et ce qui la protège</b></summary>
+
+| Couche | Ce qu'elle fait |
+| --- | --- |
+| **Transport** | HTTPS uniquement, sur le réseau Tailscale : `tailscale serve` sur l'hôte donne à Lezrag un vrai certificat Let's Encrypt (`https://<hote>.<tailnet>.ts.net`, ntfy sur `:8443`). Ses ports HTTP en clair sont fermés au réseau de la maison, aux autres conteneurs et à la route de sous-réseau. L'application refuse le HTTP en clair vers `*.ts.net`. Gratuit : aucun service payant. |
+| **Qui peut appeler l'API** | Un jeton Bearer saisi une fois dans l'application ou la console web. Le terminal web demande aussi un code PIN. |
+| **Approbations** | Une action destructive attend l'empreinte dans l'application (ou le PIN sur le web), pendant 10 minutes au plus. La notification ne porte que l'identifiant de la demande, jamais un jeton. |
+| **Notifications** | ntfy, hébergé sur place, refuse les lecteurs anonymes. Lezrag publie avec son propre jeton ; l'application lit avec un jeton en lecture seule qu'elle reçoit de l'API. |
+| **L'agent lui-même** | Les fichiers qui contiennent des secrets (clés, fichiers env, historiques du shell, `/proc/*/environ`…) sont refusés, après résolution des liens. `web_fetch` n'ouvre que des sites de documentation connus, les résultats d'une recherche récente et les liens envoyés par le propriétaire, jamais une adresse interne qu'il n'a pas donnée : une page ou une ligne de journal ne peut pas faire sortir des données. Les secrets sont masqués avant d'atteindre un modèle. |
+
+Prochaines étapes : un jeton par appareil gardé dans l'Android Keystore, puis une empreinte vérifiée par le serveur lui-même.
+
+</details>
 
 <img src="docs/assets/lezrag-architecture.svg" alt="Les entrées de l'application Android, de la console web, de la ligne de commande et de MCP passent par FastAPI vers la boucle de l'agent, le routeur de LLM et le registre d'outils ; les actions passent par les niveaux lecture, réversible ou destructeur ; la surveillance tourne sans LLM et envoie ses alertes par ntfy" width="100%">
 
@@ -121,14 +145,14 @@ Unreal Speech (en anglais) ou la voix du téléphone en secours.
 
 **Ce qui le distingue.** Lezrag écoute pendant qu'il parle, comme seuls les modèles vocaux natifs les plus récents, et
 en plus **il peut agir sur ce qu'il entend** : en plein appel, il peut lire des journaux, redémarrer un conteneur ou
-lancer n'importe lequel de ses 61 outils, et tout ce qui modifie le serveur attend l'empreinte du propriétaire sur
+lancer n'importe lequel de ses 85 outils, et tout ce qui modifie le serveur attend l'empreinte du propriétaire sur
 l'écran d'appel. Il fonctionne avec n'importe quel LLM, avec bascule automatique, et un appel peut ne rien coûter.
 
-<img src="docs/assets/lezrag-voice-systems.svg" alt="La même interruption dans trois systèmes : Lezrag baisse la voix, s'arrête au bout de 0,7 s, commence la transcription à une pause de 0,3 s et répond phrase par phrase, avec 61 outils et une approbation par empreinte ; un assistant à tour de rôle n'entend pas le propriétaire pendant qu'il parle et ne répond qu'après un bip et une longue attente ; un modèle full-duplex natif s'arrête presque aussitôt et répond à partir du son" width="100%">
+<img src="docs/assets/lezrag-voice-systems.svg" alt="La même interruption dans trois systèmes : Lezrag baisse la voix, s'arrête au bout de 0,7 s, commence la transcription à une pause de 0,3 s et répond phrase par phrase, avec 85 outils et une approbation par empreinte ; un assistant à tour de rôle n'entend pas le propriétaire pendant qu'il parle et ne répond qu'après un bip et une longue attente ; un modèle full-duplex natif s'arrête presque aussitôt et répond à partir du son" width="100%">
 
 | | **Lezrag** | Assistants vocaux à tour de rôle | Modèles full-duplex natifs (Moshi, OpenAI Realtime, Gemini Live) |
 |---|---|---|---|
-| Agit pendant l'appel | **Oui : ses 61 outils, approbation par empreinte pour les changements** | Selon l'application | Selon l'application |
+| Agit pendant l'appel | **Oui : ses 85 outils, approbation par empreinte pour les changements** | Selon l'application | Selon l'application |
 | Modèle | **N'importe quel LLM texte, avec bascule** | Imposé | Un seul modèle audio |
 | Coût d'une minute d'appel | **0 $ avec les offres gratuites**, ≈ 0,008–0,03 $ en payant | — | ≈ 0,012–0,048 $ |
 | Micro pendant qu'il parle | **Ouvert, écho supprimé** | Fermé | Ouvert |

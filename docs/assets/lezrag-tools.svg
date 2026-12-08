@@ -1,0 +1,262 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="988" viewBox="0 0 1200 988" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<style>
+.fg{fill:#1f2328}.mu{fill:#59636e}.card{fill:#f6f8fa;stroke:#d1d9e0}.em{fill:#f6f8fa;stroke:#1f2328}
+.ln{stroke:#d1d9e0}.ar{stroke:#818b98}.arf{fill:#818b98}.ic{stroke:#59636e}.icf{fill:#59636e}.chip{fill:none;stroke:#d1d9e0}
+@media (prefers-color-scheme: dark){
+.fg{fill:#f0f6fc}.mu{fill:#9198a1}.card{fill:#151b23;stroke:#3d444d}.em{fill:#151b23;stroke:#f0f6fc}
+.ln{stroke:#3d444d}.ar{stroke:#656c76}.arf{fill:#656c76}.ic{stroke:#9198a1}.icf{fill:#9198a1}.chip{fill:none;stroke:#3d444d}}
+</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="arf" d="M0 0 L10 5 L0 10 z"/></marker></defs>
+<text class="mu" x="0" y="20" font-size="12" font-weight="600" text-anchor="start" letter-spacing="2">LEZRAG · THE TOOLBOX</text>
+<text class="fg" x="0" y="52" font-size="24" font-weight="600" text-anchor="start">85 tools, each with its permission tier</text>
+<text class="mu" x="0" y="80" font-size="15" font-weight="400" text-anchor="start">Read straight from the tool registry. The model sees only the tools its tier allows.</text>
+<rect class="chip" x="0" y="100" width="50" height="26" rx="13.0" stroke-width="1"/>
+<text class="mu" x="10" y="117.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">tool</text>
+<text class="mu" x="59.76" y="118" font-size="13" font-weight="400" text-anchor="start">read · runs at once (53)</text>
+<rect class="chip" x="249.76" y="100" width="64" height="26" rx="13.0" stroke-width="1"/>
+<circle class="icf" cx="263.76" cy="113.0" r="3.2"/>
+<text class="mu" x="273.76" y="117.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">tool</text>
+<text class="mu" x="323.52" y="118" font-size="13" font-weight="400" text-anchor="start">reversible · runs, logged, owner notified (19)</text>
+<rect class="em" x="656.52" y="100" width="64" height="26" rx="13.0" stroke-width="1.4"/>
+<g class="ic" transform="translate(663.52,106) scale(0.583)" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></g>
+<text class="fg" x="680.52" y="117.5" font-size="12" font-weight="600" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">tool</text>
+<text class="mu" x="730.28" y="118" font-size="13" font-weight="400" text-anchor="start">destructive · fingerprint first, then a snapshot (13)</text>
+<rect class="card" x="0" y="150" width="591" height="254" rx="10" stroke-width="1"/>
+<g class="ic" transform="translate(18,168) scale(1.000)" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></g>
+<text class="fg" x="52" y="186" font-size="17" font-weight="600" text-anchor="start">Proxmox</text>
+<text class="fg" x="573" y="186" font-size="22" font-weight="600" text-anchor="end">16</text>
+<text class="mu" x="18" y="210" font-size="13" font-weight="400" text-anchor="start">containers, snapshots, storage, forecasts</text>
+<rect class="chip" x="18" y="224" width="87" height="26" rx="13.0" stroke-width="1"/>
+<text class="mu" x="28" y="241.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">forecasts</text>
+<rect class="chip" x="112.96" y="224" width="87" height="26" rx="13.0" stroke-width="1"/>
+<text class="mu" x="122.96" y="241.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">server_at</text>
+<rect class="chip" x="207.92" y="224" width="117" height="26" rx="13.0" stroke-width="1"/>
+<text class="mu" x="217.92" y="241.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">server_status</text>
+<rect class="chip" x="332.64" y="224" width="132" height="26" rx="13.0" stroke-width="1"/>
+<text class="mu" x="342.64" y="241.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">list_containers</text>
+<rect class="chip" x="18" y="258" width="146" height="26" rx="13.0" stroke-width="1"/>
+<text class="mu" x="28" y="275.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">container_details</text>
+<rect class="chip" x="172.48000000000002" y="258" width="124" height="26" rx="13.0" stroke-width="1"/>
+<text class="mu" x="182.48000000000002" y="275.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">storage_status</text>
+<rect class="chip" x="304.64" y="258" width="109" height="26" rx="13.0" stroke-width="1"/>
+<text class="mu" x="314.64" y="275.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">recent_tasks</text>
+<rect class="chip" x="421.91999999999996" y="258" width="124" height="26" rx="13.0" stroke-width="1"/>
+<text class="mu" x="431.91999999999996" y="275.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">list_snapshots</text>
+<rect class="chip" x="18" y="292" width="139" height="26" rx="13.0" stroke-width="1"/>
+<text class="mu" x="28" y="309.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">storage_overview</text>
+<rect class="chip" x="165.04" y="292" width="146" height="26" rx="13.0" stroke-width="1"/>
+<circle class="icf" cx="179.04" cy="305.0" r="3.2"/>
+<text class="mu" x="189.04" y="309.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">start_container</text>
+<rect class="chip" x="318.64" y="292" width="168" height="26" rx="13.0" stroke-width="1"/>
+<circle class="icf" cx="332.64" cy="305.0" r="3.2"/>
+<text class="mu" x="342.64" y="309.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">shutdown_container</text>
+<rect class="chip" x="18" y="326" width="153" height="26" rx="13.0" stroke-width="1"/>
+<circle class="icf" cx="32" cy="339.0" r="3.2"/>
+<text class="mu" x="42" y="343.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">reboot_container</text>
+<rect class="chip" x="179.04" y="326" width="168" height="26" rx="13.0" stroke-width="1"/>
+<circle class="icf" cx="193.04" cy="339.0" r="3.2"/>
+<text class="mu" x="203.04" y="343.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">snapshot_container</text>
+<rect class="em" x="354.96" y="326" width="183" height="26" rx="13.0" stroke-width="1.4"/>
+<g class="ic" transform="translate(361.96,332) scale(0.583)" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></g>
+<text class="fg" x="378.96" y="343.5" font-size="12" font-weight="600" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">force_stop_container</text>
+<rect class="em" x="18" y="360" width="168" height="26" rx="13.0" stroke-width="1.4"/>
+<g class="ic" transform="translate(25,366) scale(0.583)" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></g>
+<text class="fg" x="42" y="377.5" font-size="12" font-weight="600" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">rollback_container</text>
+<rect class="em" x="193.92" y="360" width="146" height="26" rx="13.0" stroke-width="1.4"/>
+<g class="ic" transform="translate(200.92,366) scale(0.583)" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></g>
+<text class="fg" x="217.92" y="377.5" font-size="12" font-weight="600" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">delete_snapshot</text>
+<rect class="card" x="609" y="150" width="591" height="288" rx="10" stroke-width="1"/>
+<g class="ic" transform="translate(627,168) scale(1.000)" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5 20.5 7v10L12 21.5 3.5 17V7z"/><path d="m3.5 7 8.5 4.5L20.5 7M12 11.5v10"/></g>
+<text class="fg" x="661" y="186" font-size="17" font-weight="600" text-anchor="start">Coolify &amp; sites</text>
+<text class="fg" x="1182" y="186" font-size="22" font-weight="600" text-anchor="end">17</text>
+<text class="mu" x="627" y="210" font-size="13" font-weight="400" text-anchor="start">apps, deploys, public links</text>
+<rect class="chip" x="627" y="224" width="146" height="26" rx="13.0" stroke-width="1"/>
+<text class="mu" x="637" y="241.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">coolify_resources</text>
+<rect class="chip" x="781.48" y="224" width="161" height="26" rx="13.0" stroke-width="1"/>
+<text class="mu" x="791.48" y="241.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">coolify_deployments</text>
+<rect class="chip" x="950.84" y="224" width="139" height="26" rx="13.0" stroke-width="1"/>
+<text class="mu" x="960.84" y="241.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">coolify_app_logs</text>
+<rect class="chip" x="627" y="258" width="87" height="26" rx="13.0" stroke-width="1"/>
+<text class="mu" x="637" y="275.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">site_list</text>
+<rect class="chip" x="721.96" y="258" width="102" height="26" rx="13.0" stroke-width="1"/>
+<text class="mu" x="731.96" y="275.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">tunnel_list</text>
+<rect class="chip" x="831.8000000000001" y="258" width="87" height="26" rx="13.0" stroke-width="1"/>
+<text class="mu" x="841.8000000000001" y="275.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">site_link</text>
+<rect class="chip" x="926.7600000000001" y="258" width="87" height="26" rx="13.0" stroke-width="1"/>
+<text class="mu" x="936.7600000000001" y="275.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">site_logs</text>
+<rect class="chip" x="627" y="292" width="175" height="26" rx="13.0" stroke-width="1"/>
+<circle class="icf" cx="641" cy="305.0" r="3.2"/>
+<text class="mu" x="651" y="309.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">coolify_restart_app</text>
+<rect class="chip" x="810.36" y="292" width="153" height="26" rx="13.0" stroke-width="1"/>
+<circle class="icf" cx="824.36" cy="305.0" r="3.2"/>
+<text class="mu" x="834.36" y="309.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">coolify_stop_app</text>
+<rect class="chip" x="971.4" y="292" width="160" height="26" rx="13.0" stroke-width="1"/>
+<circle class="icf" cx="985.4" cy="305.0" r="3.2"/>
+<text class="mu" x="995.4" y="309.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">coolify_start_app</text>
+<rect class="chip" x="627" y="326" width="153" height="26" rx="13.0" stroke-width="1"/>
+<circle class="icf" cx="641" cy="339.0" r="3.2"/>
+<text class="mu" x="651" y="343.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">coolify_redeploy</text>
+<rect class="chip" x="788.04" y="326" width="116" height="26" rx="13.0" stroke-width="1"/>
+<circle class="icf" cx="802.04" cy="339.0" r="3.2"/>
+<text class="mu" x="812.04" y="343.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">site_deploy</text>
+<rect class="chip" x="911.88" y="326" width="138" height="26" rx="13.0" stroke-width="1"/>
+<circle class="icf" cx="925.88" cy="339.0" r="3.2"/>
+<text class="mu" x="935.88" y="343.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">site_open_link</text>
+<rect class="chip" x="627" y="360" width="146" height="26" rx="13.0" stroke-width="1"/>
+<circle class="icf" cx="641" cy="373.0" r="3.2"/>
+<text class="mu" x="651" y="377.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">site_close_link</text>
+<rect class="chip" x="780.6" y="360" width="131" height="26" rx="13.0" stroke-width="1"/>
+<circle class="icf" cx="794.6" cy="373.0" r="3.2"/>
+<text class="mu" x="804.6" y="377.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">site_redeploy</text>
+<rect class="em" x="919.32" y="360" width="183" height="26" rx="13.0" stroke-width="1.4"/>
+<g class="ic" transform="translate(926.32,366) scale(0.583)" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></g>
+<text class="fg" x="943.32" y="377.5" font-size="12" font-weight="600" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">site_deploy_external</text>
+<rect class="em" x="627" y="394" width="116" height="26" rx="13.0" stroke-width="1.4"/>
+<g class="ic" transform="translate(634,400) scale(0.583)" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></g>
+<text class="fg" x="651" y="411.5" font-size="12" font-weight="600" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">site_remove</text>
+<rect class="card" x="0" y="422" width="591" height="254" rx="10" stroke-width="1"/>
+<g class="ic" transform="translate(18,440) scale(1.000)" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="5" rx="1.2"/><rect x="2.5" y="16.5" width="6" height="5" rx="1.2"/><rect x="15.5" y="16.5" width="6" height="5" rx="1.2"/><path d="M12 7.5v4.5M5.5 16.5V12h13v4.5"/></g>
+<text class="fg" x="52" y="458" font-size="17" font-weight="600" text-anchor="start">Network</text>
+<text class="fg" x="573" y="458" font-size="22" font-weight="600" text-anchor="end">19</text>
+<text class="mu" x="18" y="482" font-size="13" font-weight="400" text-anchor="start">devices, traffic, DNS, firewall, captures</text>
+<rect class="chip" x="18" y="496" width="139" height="26" rx="13.0" stroke-width="1"/>
+<text class="mu" x="28" y="513.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">network_overview</text>
+<rect class="chip" x="165.04" y="496" width="132" height="26" rx="13.0" stroke-width="1"/>
+<text class="mu" x="175.04" y="513.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">network_devices</text>
+<rect class="chip" x="304.64" y="496" width="132" height="26" rx="13.0" stroke-width="1"/>
+<text class="mu" x="314.64" y="513.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">network_traffic</text>
+<rect class="chip" x="18" y="530" width="161" height="26" rx="13.0" stroke-width="1"/>
+<text class="mu" x="28" y="547.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">network_connections</text>
+<rect class="chip" x="187.35999999999999" y="530" width="117" height="26" rx="13.0" stroke-width="1"/>
+<text class="mu" x="197.35999999999999" y="547.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">network_sites</text>
+<rect class="chip" x="312.08" y="530" width="102" height="26" rx="13.0" stroke-width="1"/>
+<text class="mu" x="322.08" y="547.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">dns_lookups</text>
+<rect class="chip" x="421.91999999999996" y="530" width="124" height="26" rx="13.0" stroke-width="1"/>
+<text class="mu" x="431.91999999999996" y="547.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">file_transfers</text>
+<rect class="chip" x="18" y="564" width="109" height="26" rx="13.0" stroke-width="1"/>
+<text class="mu" x="28" y="581.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">web_requests</text>
+<rect class="chip" x="135.28" y="564" width="132" height="26" rx="13.0" stroke-width="1"/>
+<text class="mu" x="145.28" y="581.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">security_events</text>
+<rect class="chip" x="274.88" y="564" width="139" height="26" rx="13.0" stroke-width="1"/>
+<text class="mu" x="284.88" y="581.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">internet_quality</text>
+<rect class="chip" x="421.91999999999996" y="564" width="117" height="26" rx="13.0" stroke-width="1"/>
+<text class="mu" x="431.91999999999996" y="581.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">list_captures</text>
+<rect class="chip" x="18" y="598" width="124" height="26" rx="13.0" stroke-width="1"/>
+<text class="mu" x="28" y="615.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">capture_report</text>
+<rect class="chip" x="150.16" y="598" width="146" height="26" rx="13.0" stroke-width="1"/>
+<text class="mu" x="160.16" y="615.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">blocked_addresses</text>
+<rect class="chip" x="304.64" y="598" width="116" height="26" rx="13.0" stroke-width="1"/>
+<circle class="icf" cx="318.64" cy="611.0" r="3.2"/>
+<text class="mu" x="328.64" y="615.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">name_device</text>
+<rect class="chip" x="428.48" y="598" width="131" height="26" rx="13.0" stroke-width="1"/>
+<circle class="icf" cx="442.48" cy="611.0" r="3.2"/>
+<text class="mu" x="452.48" y="615.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">start_capture</text>
+<rect class="chip" x="18" y="632" width="108" height="26" rx="13.0" stroke-width="1"/>
+<circle class="icf" cx="32" cy="645.0" r="3.2"/>
+<text class="mu" x="42" y="649.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">unblock_ip</text>
+<rect class="chip" x="134.4" y="632" width="138" height="26" rx="13.0" stroke-width="1"/>
+<circle class="icf" cx="148.4" cy="645.0" r="3.2"/>
+<text class="mu" x="158.4" y="649.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">unblock_domain</text>
+<rect class="em" x="280.56" y="632" width="94" height="26" rx="13.0" stroke-width="1.4"/>
+<g class="ic" transform="translate(287.56,638) scale(0.583)" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></g>
+<text class="fg" x="304.56" y="649.5" font-size="12" font-weight="600" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">block_ip</text>
+<rect class="em" x="382.08" y="632" width="123" height="26" rx="13.0" stroke-width="1.4"/>
+<g class="ic" transform="translate(389.08,638) scale(0.583)" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></g>
+<text class="fg" x="406.08" y="649.5" font-size="12" font-weight="600" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">block_domain</text>
+<rect class="card" x="609" y="456" width="591" height="220" rx="10" stroke-width="1"/>
+<g class="ic" transform="translate(627,474) scale(1.000)" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="16" rx="2.5"/><path d="m7 9.5 3 2.5-3 2.5M12.5 15h4.5"/></g>
+<text class="fg" x="661" y="492" font-size="17" font-weight="600" text-anchor="start">Host &amp; files</text>
+<text class="fg" x="1182" y="492" font-size="22" font-weight="600" text-anchor="end">14</text>
+<text class="mu" x="627" y="516" font-size="13" font-weight="400" text-anchor="start">logs, health, shell, read and edit files</text>
+<rect class="chip" x="627" y="530" width="72" height="26" rx="13.0" stroke-width="1"/>
+<text class="mu" x="637" y="547.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">fs_read</text>
+<rect class="chip" x="707.08" y="530" width="72" height="26" rx="13.0" stroke-width="1"/>
+<text class="mu" x="717.08" y="547.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">fs_glob</text>
+<rect class="chip" x="787.1600000000001" y="530" width="72" height="26" rx="13.0" stroke-width="1"/>
+<text class="mu" x="797.1600000000001" y="547.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">fs_grep</text>
+<rect class="chip" x="867.2400000000001" y="530" width="124" height="26" rx="13.0" stroke-width="1"/>
+<text class="mu" x="877.2400000000001" y="547.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">container_logs</text>
+<rect class="chip" x="627" y="564" width="184" height="26" rx="13.0" stroke-width="1"/>
+<text class="mu" x="637" y="581.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">container_failed_units</text>
+<rect class="chip" x="818.6800000000001" y="564" width="146" height="26" rx="13.0" stroke-width="1"/>
+<text class="mu" x="828.6800000000001" y="581.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">docker_containers</text>
+<rect class="chip" x="973.1600000000001" y="564" width="87" height="26" rx="13.0" stroke-width="1"/>
+<text class="mu" x="983.1600000000001" y="581.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">host_logs</text>
+<rect class="chip" x="1068.1200000000001" y="564" width="109" height="26" rx="13.0" stroke-width="1"/>
+<text class="mu" x="1078.1200000000001" y="581.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">boot_history</text>
+<rect class="chip" x="627" y="598" width="102" height="26" rx="13.0" stroke-width="1"/>
+<text class="mu" x="637" y="615.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">host_health</text>
+<rect class="em" x="736.84" y="598" width="94" height="26" rx="13.0" stroke-width="1.4"/>
+<g class="ic" transform="translate(743.84,604) scale(0.583)" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></g>
+<text class="fg" x="760.84" y="615.5" font-size="12" font-weight="600" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">fs_write</text>
+<rect class="em" x="838.36" y="598" width="86" height="26" rx="13.0" stroke-width="1.4"/>
+<g class="ic" transform="translate(845.36,604) scale(0.583)" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></g>
+<text class="fg" x="862.36" y="615.5" font-size="12" font-weight="600" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">fs_edit</text>
+<rect class="em" x="932.44" y="598" width="123" height="26" rx="13.0" stroke-width="1.4"/>
+<g class="ic" transform="translate(939.44,604) scale(0.583)" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></g>
+<text class="fg" x="956.44" y="615.5" font-size="12" font-weight="600" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">fs_multiedit</text>
+<rect class="em" x="1063.72" y="598" width="94" height="26" rx="13.0" stroke-width="1.4"/>
+<g class="ic" transform="translate(1070.72,604) scale(0.583)" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></g>
+<text class="fg" x="1087.72" y="615.5" font-size="12" font-weight="600" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">fs_patch</text>
+<rect class="em" x="627" y="632" width="116" height="26" rx="13.0" stroke-width="1.4"/>
+<g class="ic" transform="translate(634,638) scale(0.583)" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></g>
+<text class="fg" x="651" y="649.5" font-size="12" font-weight="600" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">run_command</text>
+<rect class="card" x="0" y="694" width="591" height="220" rx="10" stroke-width="1"/>
+<g class="ic" transform="translate(18,712) scale(1.000)" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20v-3"/><path d="M8 7.5h8M8 11h6"/></g>
+<text class="fg" x="52" y="730" font-size="17" font-weight="600" text-anchor="start">Memory &amp; web</text>
+<text class="fg" x="573" y="730" font-size="22" font-weight="600" text-anchor="end">13</text>
+<text class="mu" x="18" y="754" font-size="13" font-weight="400" text-anchor="start">facts, runbooks, alerts, search, tasks</text>
+<rect class="chip" x="18" y="768" width="124" height="26" rx="13.0" stroke-width="1"/>
+<text class="mu" x="28" y="785.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">check_services</text>
+<rect class="chip" x="150.16" y="768" width="117" height="26" rx="13.0" stroke-width="1"/>
+<text class="mu" x="160.16" y="785.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">active_alerts</text>
+<rect class="chip" x="274.88" y="768" width="117" height="26" rx="13.0" stroke-width="1"/>
+<text class="mu" x="284.88" y="785.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">alert_history</text>
+<rect class="chip" x="399.6" y="768" width="117" height="26" rx="13.0" stroke-width="1"/>
+<text class="mu" x="409.6" y="785.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">server_memory</text>
+<rect class="chip" x="18" y="802" width="117" height="26" rx="13.0" stroke-width="1"/>
+<text class="mu" x="28" y="819.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">list_runbooks</text>
+<rect class="chip" x="142.72" y="802" width="109" height="26" rx="13.0" stroke-width="1"/>
+<text class="mu" x="152.72" y="819.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">read_runbook</text>
+<rect class="chip" x="260.0" y="802" width="87" height="26" rx="13.0" stroke-width="1"/>
+<text class="mu" x="270.0" y="819.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">web_fetch</text>
+<rect class="chip" x="354.96" y="802" width="94" height="26" rx="13.0" stroke-width="1"/>
+<text class="mu" x="364.96" y="819.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">web_search</text>
+<rect class="chip" x="457.36" y="802" width="94" height="26" rx="13.0" stroke-width="1"/>
+<text class="mu" x="467.36" y="819.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">todo_write</text>
+<rect class="chip" x="18" y="836" width="87" height="26" rx="13.0" stroke-width="1"/>
+<text class="mu" x="28" y="853.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">todo_read</text>
+<rect class="chip" x="112.96" y="836" width="131" height="26" rx="13.0" stroke-width="1"/>
+<circle class="icf" cx="126.96" cy="849.0" r="3.2"/>
+<text class="mu" x="136.95999999999998" y="853.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">remember_fact</text>
+<rect class="chip" x="251.68" y="836" width="116" height="26" rx="13.0" stroke-width="1"/>
+<circle class="icf" cx="265.68" cy="849.0" r="3.2"/>
+<text class="mu" x="275.68" y="853.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">forget_fact</text>
+<rect class="em" x="18" y="870" width="198" height="26" rx="13.0" stroke-width="1.4"/>
+<g class="ic" transform="translate(25,876) scale(0.583)" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></g>
+<text class="fg" x="42" y="887.5" font-size="12" font-weight="600" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">propose_runbook_change</text>
+<rect class="card" x="609" y="694" width="591" height="118" rx="10" stroke-width="1"/>
+<g class="ic" transform="translate(627,712) scale(1.000)" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2.5 4.5 13.5H12l-1 8 8.5-11H12z"/></g>
+<text class="fg" x="661" y="730" font-size="17" font-weight="600" text-anchor="start">Power &amp; cooling</text>
+<text class="fg" x="1182" y="730" font-size="22" font-weight="600" text-anchor="end">3</text>
+<text class="mu" x="627" y="754" font-size="13" font-weight="400" text-anchor="start">watts per container, fan profile</text>
+<rect class="chip" x="627" y="768" width="132" height="26" rx="13.0" stroke-width="1"/>
+<text class="mu" x="637" y="785.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">hardware_status</text>
+<rect class="chip" x="766.6" y="768" width="117" height="26" rx="13.0" stroke-width="1"/>
+<text class="mu" x="776.6" y="785.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">power_history</text>
+<rect class="chip" x="891.32" y="768" width="175" height="26" rx="13.0" stroke-width="1"/>
+<circle class="icf" cx="905.32" cy="781.0" r="3.2"/>
+<text class="mu" x="915.32" y="785.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">set_cooling_profile</text>
+<rect class="card" x="609" y="830" width="591" height="118" rx="10" stroke-width="1"/>
+<g class="ic" transform="translate(627,848) scale(1.000)" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3.5h3.5l1.8 4.6-2.3 1.4a11 11 0 0 0 5.5 5.5l1.4-2.3 4.6 1.8V18a2.5 2.5 0 0 1-2.5 2.5A15.5 15.5 0 0 1 3.5 6 2.5 2.5 0 0 1 5 3.5z"/></g>
+<text class="fg" x="661" y="866" font-size="17" font-weight="600" text-anchor="start">Phone calls</text>
+<text class="fg" x="1182" y="866" font-size="22" font-weight="600" text-anchor="end">3</text>
+<text class="mu" x="627" y="890" font-size="13" font-weight="400" text-anchor="start">rings the owner, scheduled calls</text>
+<rect class="chip" x="627" y="904" width="94" height="26" rx="13.0" stroke-width="1"/>
+<text class="mu" x="637" y="921.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">call_owner</text>
+<rect class="chip" x="729.4" y="904" width="132" height="26" rx="13.0" stroke-width="1"/>
+<text class="mu" x="739.4" y="921.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">scheduled_calls</text>
+<rect class="chip" x="869.0" y="904" width="176" height="26" rx="13.0" stroke-width="1"/>
+<text class="mu" x="879.0" y="921.5" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">cancel_scheduled_call</text>
+<text class="mu" x="0" y="974" font-size="13" font-weight="400" text-anchor="start">No tool can delete a container or touch Lezrag&#x27;s own container. Files that hold secrets are refused, and web_fetch opens only known sites or links the owner sent.</text>
+</svg>
