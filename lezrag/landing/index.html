@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0c0d0f">
+<title>Lezrag · the AI that runs the server</title>
+<meta name="description" content="Lezrag watches a home server every minute, explains what goes wrong, fixes it with the owner's approval, and calls the owner's phone when something critical breaks.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="landing.css">
+</head>
+<body>
+
+<a class="mark snap-on-click" id="mark" href="#top" aria-label="Lezrag"></a>
+<button class="pill" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu"><span data-ar="لزرگ">Lezrag</span><i aria-hidden="true"></i></button>
+<nav class="menu" id="menu" aria-label="Sections" hidden>
+  <a href="#layers"><small>1.0</small><span data-ar="كيف يعمل">How it works</span></a>
+  <a href="#try"><small>2.0</small><span data-ar="جرّبه">Try it</span></a>
+  <a href="#call"><small>3.0</small><span data-ar="المكالمة">The call</span></a>
+  <a href="#every"><small>4.0</small><span data-ar="ما القادم">What&rsquo;s next</span></a>
+  <a href="#apps"><small>5.0</small><span data-ar="التطبيقات">Apps</span></a>
+  <button type="button" id="langBtn" class="lang"></button>
+</nav>
+
+<main id="top">
+  <!-- Hero: the real web console, playing behind the words -->
+  <section class="hero">
+    <video class="hero-bg" src="media/hero.mp4" poster="media/hero.jpg" autoplay muted loop playsinline aria-hidden="true"></video>
+    <div class="hero-shade"></div>
+    <div class="hero-rule"></div>
+    <div class="hero-row">
+      <span class="hero-name" data-ar="لزرگ">Lezrag</span>
+      <h1 data-ar="الذكاء الذي<br>يدير السيرفر">The AI that<br>runs the server</h1>
+      <a class="hero-more" href="#intro"><span data-ar="اكتشف">Learn more</span><i aria-hidden="true">↓</i></a>
+    </div>
+    <div class="hero-foot">
+      <b data-ar="وكيل لسيرفر منزلي">An agent for a home server</b>
+      <p data-ar="يراقب لزرگ السيرفر كل دقيقة، ويشرح ما يحدث، ويصلحه بموافقة المالك، ويتصل بهاتفه عندما يتعطل شيء مهم.">Lezrag watches the server every minute, explains what goes wrong, fixes it with the owner's approval, and calls the owner's phone when something critical breaks.</p>
+    </div>
+  </section>
+
+  <!-- The statement -->
+  <section class="intro" id="intro">
+    <p class="statement" data-ar="سحابة خاصة على حاسوب مكتبي واحد، يديرها وكيلها الخاص: يقرأ بإحدى وستين أداة، ويتصرف ضمن ثلاثة مستويات صلاحية، ولا يغيّر شيئاً دون بصمة صاحبه.">A private cloud on one desktop PC, run by its own agent: it reads with sixty-one tools, acts within three permission tiers, and changes nothing without its owner's fingerprint.</p>
+    <a class="line-link" href="#try"><small data-ar="جرّبه">Try it</small><span data-ar="تحدّث معه">Talk to it</span><i aria-hidden="true">→</i></a>
+  </section>
+
+  <!-- The layers: a white isometric world the camera travels across -->
+  <section class="layers" id="layers">
+    <div class="stage">
+      <canvas class="world" id="world" aria-hidden="true"></canvas>
+      <div class="pins" id="pins" aria-hidden="true">
+        <div class="pin" data-x="-.35" data-y=".35" data-z="8.6"><b data-ar="1 د">1 min</b><span data-ar="دورة المراقب">monitor cycle</span></div>
+        <div class="pin" data-x="-5" data-y="4.3" data-z="1.8"><b>7 / 7</b><span data-ar="خدمات تعمل">services up</span></div>
+        <div class="pin" data-x="24.25" data-y="7.6" data-z="2.1"><b>container_logs</b><span>201 · 420 ms</span></div>
+        <div class="pin" data-x="25" data-y="2.2" data-z="3.1"><b>server_status</b><span>180 ms</span></div>
+        <div class="pin" data-x="46" data-y="-10" data-z=".5"><b data-ar="قراءة">Read</b><span data-ar="ينفّذ وحده">runs on its own</span></div>
+        <div class="pin" data-x="51" data-y="-10" data-z=".5"><b data-ar="قابل للتراجع">Reversible</b><span data-ar="ينتظر موافقتك">waits for approval</span></div>
+        <div class="pin" data-x="56" data-y="-10" data-z=".5"><b data-ar="مدمّر">Destructive</b><span data-ar="لقطة قبله">snapshot first</span></div>
+        <div class="pin" data-x="73.5" data-y="8.5" data-z="1"><b>0.7 s</b><span data-ar="ليتوقف حين تقاطعه">to stop when you cut in</span></div>
+      </div>
+      <div class="layer-card" id="layerCard" aria-live="polite">
+        <div class="layer-title"><span class="sq" id="layerIcon"></span><h2 id="layerName"></h2></div>
+        <div class="layer-body"><b id="layerNum"></b><p id="layerText"></p></div>
+      </div>
+      <ol class="layer-dots" id="layerDots" aria-hidden="true"><li></li><li></li><li></li><li></li></ol>
+    </div>
+  </section>
+
+  <!-- The index of layers -->
+  <section class="index" id="index">
+    <h2 class="index-title rv" data-ar="أربع طبقات">Four layers</h2>
+    <p class="index-lead rv" data-ar="من الإنذار إلى الإصلاح، كل خطوة يراها صاحب السيرفر ويوافق عليها.">From the alert to the fix, every step is one the owner sees and approves.</p>
+    <div class="index-grid">
+      <p class="index-side rv" data-ar="كل طبقة تعمل وحدها، ومعاً تبقي السيرفر سليماً دون أن يراقبه أحد.">Each layer runs on its own; together they keep the server healthy without anyone watching it.</p>
+      <ol class="rows" id="rows"></ol>
+    </div>
+  </section>
+
+  <!-- Try it: the console's room on sample data, and a scripted chat -->
+  <section class="try" id="try">
+    <div class="sec-head">
+      <small>2.0</small>
+      <h2 data-ar="جرّبه">Try it</h2>
+      <p data-ar="غرفة السيرفر كما ترسمها لوحة التحكم، على بيانات تجريبية: اسحب، وكبّر، واضغط على مبنى. ثم اسأل لزرگ في المحادثة؛ ما يغيّر السيرفر ينتظر موافقتك.">The server room as the console draws it, on sample data: drag, zoom, click a building. Then ask Lezrag in the chat; anything that changes the server waits for your approval.</p>
+    </div>
+    <div class="try-grid">
+      <div class="room">
+        <div class="scene-wrap" id="scene" data-lenis-prevent></div>
+        <div class="room-panel" id="roomPanel" aria-live="polite"></div>
+        <p class="room-note" data-ar="بيانات تجريبية · نفس الرسم الذي في لوحة التحكم وتطبيق أندرويد">Sample data · the same drawing as the web console and the Android app</p>
+      </div>
+      <div class="chat" id="chat">
+        <div class="chat-top"><span class="logo xs" id="chatLogo"></span><b data-ar="لزرگ">Lezrag</b><span class="tagline mono" data-ar="تجريبي">demo</span><button class="icon-btn" id="chatReset" type="button" title="Restart" data-ar-title="إعادة">↺</button></div>
+        <div class="thread" id="thread" data-lenis-prevent></div>
+        <div class="prompts" id="prompts"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- The call: a sound wave the scroll plays, subtitles, a clock and a ruler -->
+  <section class="voice" id="call">
+    <div class="voice-stage">
+      <canvas class="wave" id="wave" aria-hidden="true"></canvas>
+      <h2 class="huge voice-huge" id="voiceHuge" data-ar="يرنّ هاتفك">Your phone rings</h2>
+      <div class="caption out" id="caption" aria-live="polite"><small class="mono" id="capWho"></small><p id="capText"></p></div>
+      <div class="voice-copy" id="voiceCopy">
+        <small class="mono" id="voiceAt">3.0</small>
+        <b id="voiceTitle"></b>
+        <p id="voiceText"></p>
+      </div>
+      <div class="voice-meter"><span id="voiceUnit" data-ar="المكالمة">Call</span><b class="mono" id="voiceClock">00:00</b></div>
+      <div class="ruler" id="ruler" aria-hidden="true"><div class="marks" id="marks"></div><div class="ticks" id="ticks"></div><i class="ruler-line"><i class="ruler-fill" id="rulerFill"></i></i><i class="ruler-head" id="rulerHead"></i></div>
+    </div>
+  </section>
+
+  <!-- In figures: rows of cabinets, the numbers pinned over them -->
+  <section class="every" id="every">
+    <div class="every-stage">
+      <canvas class="racks" id="racks" aria-hidden="true"></canvas>
+      <div class="rpins" id="rpins" aria-hidden="true"></div>
+      <div class="layer-card every-card">
+        <div class="layer-title"><span class="sq" id="everyIcon"></span><h2 data-ar="ما القادم">What&rsquo;s next</h2></div>
+        <div class="layer-body">
+          <b data-ar="نموذج خاص به">A model of its own</b>
+          <p data-ar="كل تشغيل للزرگ يُسجَّل اليوم ويُقيَّم بـ👍 أو 👎. الخطوة التالية الممكنة: نموذج صغير يتعلم من هذا العمل ويعمل على السيرفر نفسه، فيبقى لزرگ يجيب دون حصص ودون إنترنت. جُرّب نموذج أول على المختبر؛ والفكرة معلّقة حتى الآن.">Every Lezrag run is already recorded and rated with 👍 or 👎. A possible next step: a small model that learns from that work and runs on the server itself, so Lezrag keeps answering with no quota and no internet. A first model was tried on the lab; the idea is on hold for now.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Apps -->
+  <section class="apps" id="apps">
+    <div class="sec-head">
+      <small>5.0</small>
+      <h2 data-ar="تطبيق أندرويد ولوحة على الويب">An Android app and a web console</h2>
+      <p data-ar="نفس غرفة السيرفر المرسومة، ونفس المحادثة، وإشعارات بأزرار موافقة ورفض.">The same drawn server room, the same chat, and notifications with Approve and Deny buttons.</p>
+    </div>
+    <div class="apps-grid">
+      <figure class="wide"><img src="media/lezrag.gif" alt="The web console: servers, power, network, alerts and chat" data-ar-alt="لوحة الويب: السيرفرات والطاقة والشبكة والتنبيهات والمحادثة" loading="lazy" width="960" height="540"><figcaption data-ar="لوحة الويب · HTML وJS بدون أداة بناء">Web console · plain HTML and JS, no build step</figcaption></figure>
+      <figure><img src="media/phone-servers.gif" alt="The Android app: the server room, a container and the terminal" data-ar-alt="تطبيق أندرويد: غرفة السيرفر وحاوية والطرفية" loading="lazy" width="354" height="763"><figcaption data-ar="السيرفرات والطرفية">Servers and terminal</figcaption></figure>
+      <figure><img src="media/phone-lezrag.gif" alt="The Android app: asking Lezrag for the server's status" data-ar-alt="تطبيق أندرويد: سؤال لزرگ عن حالة السيرفر" loading="lazy" width="354" height="763"><figcaption data-ar="المحادثة والتشخيص">Chat and diagnosis</figcaption></figure>
+      <figure><img src="media/phone-call.gif" alt="Lezrag calling the owner's phone over the lock screen" data-ar-alt="لزرگ يتصل بهاتف المالك فوق شاشة القفل" loading="lazy" width="354" height="763"><figcaption data-ar="المكالمة الصوتية">The voice call</figcaption></figure>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <span class="logo xs" id="footLogo"></span>
+  <span data-ar="لزرگ · جزء من mel، سحابة خاصة على حاسوب مكتبي واحد.">Lezrag · part of mel, a private cloud on one desktop PC.</span>
+  <a href="https://github.com/melaynine-abdellah/Mel-homelab" target="_blank" rel="noopener" data-ar="الكود على GitHub ↗">Code on GitHub ↗</a>
+</footer>
+
+<script src="fx.js"></script>
+<script src="scene.js"></script>
+<script src="world.js"></script>
+<script src="landing.js"></script>
+</body>
+</html>
