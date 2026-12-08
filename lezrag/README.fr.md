@@ -38,7 +38,9 @@ Lezrag n'agit jamais sur son propre conteneur (202) et n'a aucun outil pour supp
    l'enregistrement : `ssh mel pct exec 202 -- systemctl restart jarvis-api`.
 
 2. **ntfy sur le téléphone :** s'abonner au sujet `jarvis` sur le serveur `http://CT202_IP`. Les boutons d'approbation
-   appellent `http://CT202_IP:8080` : le téléphone doit donc être sur le réseau de la maison ou sur Tailscale.
+   appellent `http://CT202_IP:8080` : le téléphone doit donc être sur le réseau de la maison ou sur Tailscale. Hors de
+   la maison, l'application peut utiliser l'adresse Tailscale de l'hôte, `http://IP_TAILSCALE_HOTE:8080` :
+   `deploy/host_ts_forward.sh` y renvoie les ports 8080 et 80 vers le CT 202, sans « Use Tailscale subnets » sur le téléphone.
 
 3. **La console web :** ouvrir `http://CT202_IP:8080` dans un navigateur. Elle demande une seule fois le jeton
    d'accès, qui est `JARVIS_API_TOKEN` dans le fichier des secrets. La section suivante la décrit.

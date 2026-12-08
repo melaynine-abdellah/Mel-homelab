@@ -16,6 +16,7 @@ ssh mel "pct exec $VMID -- bash /opt/jarvis/src/deploy/install.sh"
 echo "### 3/3 Proxmox tokens + host helper"
 sed -e '/__HELPER__/{r deploy/host_helper.sh' -e 'd' -e '}' deploy/host_token.sh | ssh mel 'bash -s'
 ssh mel "pct exec $VMID -- systemctl restart jarvis-api"
+ssh mel 'bash -s' < deploy/host_ts_forward.sh      # Lezrag + ntfy on the host's Tailscale address
 
 echo "### check"
 ssh mel "pct exec $VMID -- /usr/local/bin/jarvis monitor -v"

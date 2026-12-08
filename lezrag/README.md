@@ -37,7 +37,9 @@ Lezrag never acts on its own container (202) and has no tool that deletes a cont
    saving: `ssh mel pct exec 202 -- systemctl restart jarvis-api`.
 
 2. **ntfy on the phone:** subscribe to the `jarvis` topic on the server `http://CT202_IP`. The approval buttons
-   call `http://CT202_IP:8080`, so the phone must be on the home network or on Tailscale.
+   call `http://CT202_IP:8080`, so the phone must be on the home network or on Tailscale. Away from home, the app
+   can use the host's own Tailscale address, `http://HOST_TAILSCALE_IP:8080`: `deploy/host_ts_forward.sh` forwards
+   ports 8080 and 80 from there to CT 202, so the phone doesn't need "Use Tailscale subnets".
 
 3. **The web console:** open `http://CT202_IP:8080` in a browser. It asks for the access token once; the token is
    `JARVIS_API_TOKEN` in the secrets file. The next section describes it.

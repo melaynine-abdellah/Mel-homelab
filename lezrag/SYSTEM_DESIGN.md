@@ -142,7 +142,7 @@ flowchart TB
 ```
 
 - **Auth:** a Bearer token that the owner enters once. The terminal is also locked behind a PIN (`web_api.py`: `/unlock`).
-- **Notifications:** `PushService` keeps one connection to self-hosted ntfy (topic `jarvis`) instead of the ntfy app. It depends on reaching it over the LAN or Tailscale.
+- **Notifications:** `PushService` keeps one connection to self-hosted ntfy (topic `jarvis`) instead of the ntfy app. It depends on reaching it over the LAN or Tailscale. On Tailscale the app can use the host's own address: `lezrag-ts-forward.service` (from `deploy/host_ts_forward.sh`) forwards ports 8080 and 80 that arrive on `tailscale0` to CT 202, so the phone needs no subnet routes.
 - **The illustration (`IsoScene`):**
   - A 20×20 floor: the main server in the middle, the router at the back, and servers at fixed places (7) then a ring.
   - The power unit sits on the floor in front and is linked to the main server by a cable: the front place up to 5 servers, the gap between the lower-left and front platforms at 6–7, and a reserved place in the ring beyond that.
