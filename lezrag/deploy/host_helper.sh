@@ -1,7 +1,8 @@
 #!/bin/bash
 # /usr/local/sbin/jarvis-host-helper on the Proxmox HOST.
 # Jarvis's SSH key is locked to this script (authorized_keys: restrict,command=...).
-# It runs only these fixed sub-commands, with validated arguments (read-only, except `net block/unblock`).
+# It runs only these fixed sub-commands, with validated arguments (read-only, except `net block/unblock`
+# and `tunnel open/close`, the test links of Lezrag's sites in CT 100).
 set -euo pipefail
 read -r -a a <<< "${SSH_ORIGINAL_COMMAND:-}"
 cmd=${a[0]:-}
@@ -57,6 +58,49 @@ case "$cmd" in
         case "$p" in ""|quiet|balanced|performance) ;; *) deny ;; esac
         exec /usr/local/sbin/lezrag-hw profile $p ;;
       *) deny ;;
+    esac ;;
+  tunnel)                  # tunnel list | open <name> <host> | close <name>: public test links for Lezrag's sites,
+                           # one Cloudflare quick tunnel each in CT 100, sending visitors to <host> through nginx/Traefik
+    T=100; sub=${a[1]:-}; name=${a[2]:-}
+    ct_ok "$T" || { echo "container $T is not running"; exit 1; }
+    case "$sub" in
+      list) ;;
+      open|close) [[ "$name" =~ ^[a-z0-9][a-z0-9-]{0,39}$ ]] || deny ;;
+      *) deny ;;
+    esac
+    case "$sub" in
+      list)
+        exec pct exec "$T" -- sh -c 'for f in /etc/lezrag-tunnels/*.env; do
+          [ -e "$f" ] || continue; n=$(basename "$f" .env); HOST=$(sed -n "s/^HOST=//p" "$f")
+          st=$(systemctl is-active "lezrag-tunnel@$n" 2>/dev/null || true)
+          since=$(systemctl show -p ActiveEnterTimestamp --value "lezrag-tunnel@$n" 2>/dev/null)
+          u=$(journalctl -u "lezrag-tunnel@$n" --since "${since:-today}" --no-pager -o cat 2>/dev/null \
+              | grep -o "https://[a-z0-9-]*\.trycloudflare\.com" | tail -1)
+          printf "%s\t%s\t%s\t%s\n" "$n" "$HOST" "$st" "$u"; done' ;;
+      open)
+        host=${a[3]:-}; [[ "$host" =~ ^[a-z0-9][a-z0-9.-]{0,120}$ ]] || deny
+        pct exec "$T" -- sh -c 'cat > /etc/systemd/system/lezrag-tunnel@.service' <<'UNIT'
+[Unit]
+Description=Lezrag test link for %i (Cloudflare quick tunnel)
+After=network-online.target nginx.service
+Wants=network-online.target
+
+[Service]
+EnvironmentFile=/etc/lezrag-tunnels/%i.env
+ExecStart=/bin/cloudflared tunnel --no-autoupdate --url http://127.0.0.1:80 --http-host-header ${HOST}
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+        pct exec "$T" -- sh -c "mkdir -p /etc/lezrag-tunnels && printf 'HOST=%s\n' '$host' > /etc/lezrag-tunnels/$name.env"
+        pct exec "$T" -- systemctl daemon-reload
+        pct exec "$T" -- systemctl enable "lezrag-tunnel@$name" >/dev/null 2>&1
+        exec pct exec "$T" -- systemctl restart "lezrag-tunnel@$name" ;;
+      close)
+        pct exec "$T" -- systemctl disable --now "lezrag-tunnel@$name" >/dev/null 2>&1 || true
+        exec pct exec "$T" -- rm -f "/etc/lezrag-tunnels/$name.env" ;;
     esac ;;
   *) deny ;;
 esac

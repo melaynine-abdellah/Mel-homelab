@@ -55,6 +55,9 @@ Each has Proxmox tags and Notes with `en:` and `ar:` lines; the app reads these 
    ssh -t mel "pct exec 100 -- cloudflared service install <TOKEN>"
    ```
 2. **Real HTTPS certificate** (Let's Encrypt): not done.
+3. **Coolify API token for Lezrag:** `COOLIFY_TOKEN` in `/etc/jarvis/secrets.env` (CT 202) is empty, so every Coolify and
+   site tool fails with "COOLIFY_TOKEN is not set". The owner creates one in Coolify (Keys & Tokens → API tokens, with
+   write and deploy permission), writes it there over SSH, then runs `pct exec 202 -- systemctl restart jarvis-api`.
 
 ## 4. Lezrag (the agent, CT 202)
 
@@ -163,6 +166,38 @@ The plan is to fine-tune a small model (Qwen3.5-2B) on Lezrag's own work, then r
   - `hw.disk.hot` at 50°C or more
 - **Lezrag tools:** `hardware_status`, `power_history`, `set_cooling_profile` (REVERSIBLE).
 - **API:** `GET /api/app/hardware?minutes=N` and `POST /api/app/hardware/profile`.
+
+### Sites from a repository link (`tools_sites.py`, 2026-12-08)
+
+- **What it does:** the owner sends a GitHub link; Lezrag creates the app in Coolify (project "Lezrag sites",
+  description `lezrag-site`) and builds it, adds `<name>.mel.lan` to the home DNS (`/var/lib/lezrag-dns/sites.hosts`,
+  pointing at CT 100), and opens a public test link.
+- **Test links:** one Cloudflare quick tunnel per site in CT 100 (`lezrag-tunnel@<name>`, settings in
+  `/etc/lezrag-tunnels/<name>.env`), sending visitors to nginx :80 with the site's name as Host, so Traefik routes them,
+  the same way `portfolio-tunnel` works. The host helper's `tunnel list|open|close` runs them. A link stays open until
+  the owner closes it; its address changes when CT 100 restarts.
+- **Who decides (owner's choice):** the owner's repositories (`JARVIS_GITHUB_OWNER`, default `melaynine-abdellah`)
+  deploy at once (`site_deploy`, reversible). Anyone else's waits for approval with a snapshot of CT 100
+  (`site_deploy_external`). `site_remove` also needs approval. Public repositories only.
+- **Tools:** `site_list`, `site_deploy`, `site_deploy_external`, `site_link`, `site_open_link`, `site_close_link`,
+  `site_redeploy`, `site_logs`, `site_remove`.
+- **Build pack:** a Dockerfile → `dockerfile`; only `index.html` and no project file → `static` (port 80); anything else
+  → `nixpacks` (port 3000 unless given).
+
+### opencode's tools on the whole server (`tools_files.py`, `tools_web.py`, 2026-12-08)
+
+- Taken from opencode (anomalyco/opencode, `packages/core/src/tool/plugin`): read, glob, grep, write, edit, multiedit,
+  patch (its `*** Begin Patch` format), webfetch, websearch and todowrite. Its shell is Lezrag's existing `run_command`.
+- **Where:** every file tool takes `target` = `host` or a container id, and runs through the root exec key
+  (`run_shell`).
+- **Who decides (owner's choice: always ask):** `fs_write`, `fs_edit`, `fs_multiedit`, `fs_patch` and `run_command`
+  wait for approval. `fs_read`, `fs_glob`, `fs_grep`, `web_fetch`, `web_search`, `todo_write`/`todo_read` run at once.
+- **Safety:** arguments are shell-quoted; secret places are refused (`_SECRET` in `tools_files.py`: private keys,
+  shadow, `/etc/pve/priv`, `secrets.env`, `credentials.txt`, cloudflared credentials); the old copy of every changed
+  file goes to `/var/backups/lezrag-edits/` on the target. Big files go in 15,000-character pieces (the exec script
+  takes 20,000 at most).
+- **Not taken:** opencode's own sessions, subagents, skills, artifacts, images, video and MCP-resource tools.
+- **Tests:** `tests/test_new_tools.py`.
 
 ## 5. The Android app (`jarvis/android`, package `com.mel.jarvis`)
 

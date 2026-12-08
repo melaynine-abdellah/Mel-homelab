@@ -16,14 +16,14 @@ class CoolifyError(RuntimeError):
     pass
 
 
-def _req(method: str, path: str, **params) -> object:
+def _req(method: str, path: str, body: dict | None = None, **params) -> object:
     s = settings()
     if not s.coolify_token:
         raise CoolifyError("COOLIFY_TOKEN is not set: create one in Coolify > Keys & Tokens > API tokens")
     url = f"{s.coolify_url}/api/v1{path}"
     headers = {"Authorization": f"Bearer {s.coolify_token}", "Accept": "application/json"}
     try:
-        r = requests.request(method, url, headers=headers, params=params, timeout=20)
+        r = requests.request(method, url, headers=headers, params=params, json=body, timeout=30)
         if r.status_code == 405 and method == "GET":  # some actions are POST-only on newer versions
             r = requests.post(url, headers=headers, params=params, timeout=20)
     except requests.RequestException as exc:

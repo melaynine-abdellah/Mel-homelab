@@ -99,6 +99,8 @@ flowchart LR
 | Hardware | `tools_hw.py` | `host_hw.py` / `lezrag-hw` | HardwareScreen + the power unit in the illustration |
 | Phone | `tools_phone.py`, `voice.py`, `live.py` | — | Chat, calls, voice |
 | Memory | `tools_memory.py`, `history.py` | — | — |
+| Sites | `tools_sites.py` | Coolify API; `tunnel` in `host_helper.sh` → `lezrag-tunnel@<name>` in CT 100; home DNS | — |
+| Files and web (after opencode) | `tools_files.py`, `tools_web.py` | `host_exec.sh` (root, writes approved) | — |
 
 ## 3. Power and cooling
 
