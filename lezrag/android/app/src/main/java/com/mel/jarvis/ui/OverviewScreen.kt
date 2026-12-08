@@ -83,6 +83,7 @@ fun OverviewBody(state: AppState, modifier: Modifier, hero: Boolean = true,
                 Modifier.fillMaxWidth().height(230.dp))
             T("Proxmox · " + (node?.optLong("uptime_s")?.let { tr("up ", "يعمل منذ ") + upFor(it) } ?: "…"), 14, C.sub,
                 modifier = Modifier.fillMaxWidth().padding(bottom = 14.dp), align = androidx.compose.ui.text.style.TextAlign.Center)
+            InsightLinks(state)
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 Tile(tr("CPU", "المعالج"), Modifier.weight(1f)) {
                     Gauge(cpuNow.toFloat() / 100f)

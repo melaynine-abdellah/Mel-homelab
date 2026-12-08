@@ -98,8 +98,9 @@ fun countdown(expires: Double): String {
 @Composable
 fun HomeScreen(state: AppState) {
     val o = state.overview
-    val node = o?.optJSONObject("node")
-    val cts = containers(o)
+    val node = TimeMachine.pastNode(o?.optJSONObject("node"))
+    val cts = TimeMachine.pastCts(containers(o))
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { TimeMachine.exit() } }
     val svcDown = services(o).filter { !it.up }
     val alerts = o.arr("alerts")
     val approvals = o.arr("approvals")
@@ -128,6 +129,7 @@ fun HomeScreen(state: AppState) {
     val smooth = androidx.compose.animation.core.FastOutSlowInEasing
     fun focus(key: String) {
         if (editing) return
+        TimeMachine.exit()
         focusJob?.cancel()
         focusJob = scope.launch {
             if (state.homeFocus != null && state.homeFocus != key) panel.animateTo(0f, androidx.compose.animation.core.tween(200))
@@ -242,7 +244,7 @@ private fun Section(
     fun rows(per: Float, chrome: Float) = ((hv - chrome) / per).toInt().coerceAtLeast(1)
     if (o == null && item.section in NEEDS_OVERVIEW) { HomeSkeleton(item.section, w, hv); return }
     when (item.section) {
-        HomeSection.STATS -> KpiRow(node, cts, hv >= 150f)
+        HomeSection.STATS -> KpiRow(node, cts, hv >= 150f) { state.go(Screen.Storage) }
         HomeSection.TITLE -> Column(Modifier.fillMaxWidth().popIn(4).padding(horizontal = if (w < 300.dp) 22.dp else 0.dp),
             horizontalAlignment = if (w < 300.dp) Alignment.Start else Alignment.CenterHorizontally) {
             T(node?.optString("name") ?: "…", (hv * 0.44f).toInt().coerceIn(18, 80), weight = FontWeight.Bold, maxLines = 1)
@@ -251,22 +253,29 @@ private fun Section(
         }
         HomeSection.CLUSTER -> {
             val ram = node?.let { 100.0 * it.optDouble("ram_used_gib") / it.optDouble("ram_total_gib", 1.0) }
+            val past = TimeMachine.on
+            val tmAlerts = if (past) TimeMachine.alertsNow().keys else emptySet()
+            Box(Modifier.fillMaxSize()) {
             IsoScene(
-                Modifier.fillMaxSize(),
+                Modifier.fillMaxSize().then(if (past) Modifier.graphicsLayer { alpha = 0.9f } else Modifier),
                 hostName = node?.optString("name") ?: "Proxmox",
                 hostLine1 = tr("CPU", "المعالج") + "  " + (node?.optDouble("cpu_pct")?.let { pct(it) } ?: "—") +
                     "  ·  " + tr("RAM", "رام") + "  " + (ram?.let { pct(it) } ?: "—"),
                 hostLine2 = node?.optLong("uptime_s")?.let { tr("up ", "يعمل منذ ") + upFor(it) } ?: "",
-                hostAlert = alerts.any { it.optString("key").startsWith("node") || it.optString("key").startsWith("pve") },
+                hostAlert = if (past) tmAlerts.any { it.startsWith("node") || it.startsWith("pve") }
+                    else alerts.any { it.optString("key").startsWith("node") || it.optString("key").startsWith("pve") },
                 cts = cts,
                 net = rememberNetView(state),
-                hw = rememberHwView(state),
+                hw = TimeMachine.pastHw(rememberHwView(state)),
                 onHardware = { onFocus("power") },
                 onNetwork = { onFocus("router") },
                 onHost = { onFocus("host") },
                 onContainer = { ct, _ -> onFocus("ct:${ct.vmid}") },
                 focus = state.homeFocus, focusK = focusK, focusAt = focusAt,
             )
+            if (state.homeFocus == null && focusK == 0f)
+                TimeMachineBar(state, Modifier.align(if (past) Alignment.BottomCenter else Alignment.BottomStart).padding(if (past) 0.dp else 12.dp).padding(bottom = 8.dp))
+            }
         }
         HomeSection.USAGE -> UsagePanel(cts, rows(36f, 80f)) { state.go(Screen.Container(it.vmid)) }
         HomeSection.TREND -> TrendPanel(state, (hv - 120f).coerceAtLeast(40f).dp)
@@ -374,7 +383,7 @@ private fun HomeCard(title: String, onOpen: () -> Unit, content: @Composable () 
 
 /** Four KPI gauges in a row: a ringed round icon (the ring fills with the value) over the figure and its label. */
 @Composable
-private fun KpiRow(node: org.json.JSONObject?, cts: List<Ct>, large: Boolean) {
+private fun KpiRow(node: org.json.JSONObject?, cts: List<Ct>, large: Boolean, onStorage: () -> Unit = {}) {
     val ram = node?.let { 100.0 * it.optDouble("ram_used_gib") / it.optDouble("ram_total_gib", 1.0) }
     val disk = node?.let { 100.0 * it.optDouble("disk_used_gib") / it.optDouble("disk_total_gib", 1.0) }
     val cpu = node?.optDouble("cpu_pct")
@@ -382,7 +391,9 @@ private fun KpiRow(node: org.json.JSONObject?, cts: List<Ct>, large: Boolean) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
         Kpi(Icons.Outlined.Memory, cpu?.let { pct(it) } ?: "—", tr("CPU", "المعالج"), cpu, LocalAccent.current, large, 10)
         Kpi(Icons.Outlined.SdStorage, ram?.let { pct(it) } ?: "—", tr("RAM", "الرام"), ram, C.blue, large, 11)
-        Kpi(Icons.Outlined.Storage, disk?.let { pct(it) } ?: "—", tr("Disk", "القرص"), disk, C.amber, large, 12)
+        Box(Modifier.clip(RoundedCornerShape(16.dp)).clickable { onStorage() }) {
+            Kpi(Icons.Outlined.Storage, disk?.let { pct(it) } ?: "—", tr("Disk", "القرص"), disk, C.amber, large, 12)
+        }
         Kpi(Icons.Outlined.ViewInAr, if (cts.isEmpty()) "—" else "$running/${cts.size}", tr("Running", "تعمل"),
             if (cts.isEmpty()) null else 100.0 * running / cts.size, if (running < cts.size) C.red else LocalAccent.current, large, 13)
     }

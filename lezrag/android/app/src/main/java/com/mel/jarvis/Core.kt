@@ -110,12 +110,20 @@ class Prefs(ctx: Context) {
 
     val configured get() = token.isNotBlank()
 
-    /** ntfy runs on port 80 of the same host as the Jarvis API. */
+    /** Read-only ntfy token, fetched from /api/app/ntfy (behind the API token); ntfy refuses readers without one. */
+    var ntfyToken: String
+        get() = p.getString("ntfyToken", "")!!
+        set(v) = p.edit().putString("ntfyToken", v).apply()
+
+    /** ntfy is on the same host as the Jarvis API: port 80 over plain HTTP, 8443 behind tailscale serve (HTTPS). */
     val ntfyBase: String
         get() {
             val u = Uri.parse(server)
-            return "${u.scheme ?: "http"}://${u.host}"
+            return if (u.scheme == "https") "https://${u.host}:8443" else "http://${u.host}"
         }
+
+    /** The connection is encrypted end to end (HTTPS through tailscale serve). */
+    val secure get() = server.startsWith("https://")
 }
 
 class ApiError(val code: Int, message: String) : Exception(message)
@@ -179,6 +187,12 @@ class Api(private val prefs: Prefs) {
     /** Network: "" = overview, "/devices", "/dns?client=…", "/captures/<name>", … (raw JSON text) */
     suspend fun net(path: String = "") = get("/api/app/network$path")
     suspend fun hardware(minutes: Int = 60) = JSONObject(get("/api/app/hardware?minutes=$minutes"))
+    /** Every disk (with SMART), Proxmox storage, the thin pool, each container's disk and the backups. */
+    suspend fun storage() = JSONObject(get("/api/app/storage"))
+    /** {items: [{key, level, title, detail, series, proj, limit, eta_days, …}]}, refreshed hourly on the server. */
+    suspend fun forecast(refresh: Boolean = false) = JSONObject(get("/api/app/forecast" + if (refresh) "?refresh=1" else ""))
+    /** The time machine: one frame per minute (1–24 h) or half hour (7 days), and the events in that window. */
+    suspend fun timeline(hours: Int) = JSONObject(get("/api/app/timeline?hours=$hours"))
     suspend fun setCooling(profile: String) = JSONObject(post("/api/app/hardware/profile", JSONObject().put("profile", profile)))
     suspend fun netPost(path: String, body: JSONObject) = JSONObject(post("/api/app/network$path", body))
     suspend fun approval(id: String) = JSONObject(get("/api/app/approvals/$id"))
@@ -251,12 +265,16 @@ fun plain(text: String): String = text
 /**
  * Forgiving server address: "192.168.100.53", "192.168.100.53/8080", "http://192.168.100.53/jarvis"
  * all become http://192.168.100.53:8080. The API always listens on 8080 unless a port is given.
+ * A tailnet name ("host.tailnet.ts.net") or an https:// address becomes https://name, with no port
+ * (tailscale serve answers on 443).
  */
 fun normalizeServer(raw: String): String {
     val s = raw.trim().replace('،', ',').replace(Regex("\\s"), "")
     if (s.isEmpty()) return "http://192.168.100.53:8080"
     val m = Regex("^(?:(https?)://)?([^/:]+)(?::(\\d+))?(?:/(\\d+))?").find(s) ?: return "http://192.168.100.53:8080"
-    val scheme = m.groupValues[1].ifEmpty { "http" }
-    val port = m.groupValues[3].ifEmpty { m.groupValues[4] }.ifEmpty { "8080" }
-    return "$scheme://${m.groupValues[2]}:$port"
+    val host = m.groupValues[2].lowercase()
+    val scheme = m.groupValues[1].lowercase().ifEmpty { if (host.endsWith(".ts.net")) "https" else "http" }
+    val given = m.groupValues[3].ifEmpty { m.groupValues[4] }
+    if (scheme == "https") return if (given.isEmpty() || given == "443") "https://$host" else "https://$host:$given"
+    return "$scheme://$host:${given.ifEmpty { "8080" }}"
 }

@@ -160,7 +160,9 @@ function route() {
   S.view = view; S.scene = null; S.focus = null;
   $$(".dock a[data-view]").forEach(a => a.classList.toggle("on", a.dataset.view === (view === "container" ? "containers" : view)));
   const views = { home: viewHome, chat: () => viewChat(arg ? decodeURIComponent(arg) : null), containers: viewContainers,
-    container: () => viewContainer(+arg), alerts: viewAlerts, terminal: () => viewTerminal(arg), live: viewLive };
+    container: () => viewContainer(+arg), alerts: viewAlerts, terminal: () => viewTerminal(arg), live: viewLive,
+    storage: viewStorage, forecast: viewForecast };
+  if (S.tm) { clearInterval(S.tm.timer); S.tm = null; }
   (views[view] || viewHome)();
   if (view === "home" && arg) {               // opened on a focused building: fly to it once the page has come in
     const k = decodeURIComponent(arg), go = () => setTimeout(() => S.view === "home" && homeFocus(k, false), 500);
@@ -255,6 +257,7 @@ function viewHome() {
   });
   sceneData();
   renderDash();
+  tmMount();
   loadExtras();
   api("/api/app/cpu").then(r => { S.cpu = r; renderDash(); }).catch(() => {});
 }
@@ -309,7 +312,7 @@ function renderDash() {
       kpi("disk", L("Disk", "القرص"), n.disk_used_gib ?? "–", ` / ${n.disk_total_gib ?? "–"} GiB`, disk),
       hw ? kpi("power", L("Power now", "الاستهلاك الآن"), (hw.package_w ?? 0).toFixed(1), " W", hw.limit_w ? 100 * hw.package_w / hw.limit_w : null) : SK.lines(2),
     ];
-    $$("#kpis .kpi").forEach((el, i) => { el.innerHTML = vals[i]; });
+    if (!(S.tm && S.tm.on)) $$("#kpis .kpi").forEach((el, i) => { el.innerHTML = vals[i]; });
 
     const sv = Array.isArray(o.services) ? o.services : [], up = sv.filter(x => x.up), al = Array.isArray(o.alerts) ? o.alerts : [], ap = o.approvals || [];
     const st = Array.isArray(o.storage) ? o.storage : [];
@@ -320,7 +323,7 @@ function renderDash() {
       strip("svc", L("Services", "الخدمات"), "home/host", [[L("Running", "تعمل"), `${up.length} / ${sv.length}`, up.length < sv.length ? "bad" : "ok"], [L("Avg. response", "متوسط الاستجابة"), lat + " ms"]], up.length < sv.length),
       strip("alert", L("Alerts", "التنبيهات"), "alerts", [[L("Active", "نشطة"), al.length, al.length ? "bad" : "ok"], [L("Latest", "الأحدث"), al[0] ? esc(al[0].message).slice(0, 34) : L("All clear", "لا شيء")]], al.length),
       strip("lock", L("Approvals", "الموافقات"), "alerts", [[L("Waiting", "تنتظر"), ap.length, ap.length ? "warn" : ""], [L("Request", "الطلب"), ap[0] ? esc(ap[0].tool) : "–"]], false),
-      strip("disk", L("Storage", "التخزين"), "home/host", st.slice(0, 2).map(x => [esc(x.storage), `${x.used_pct ?? "–"}%`, pctClass(x.used_pct)]), false),
+      strip("disk", L("Storage", "التخزين"), "storage", st.slice(0, 2).map(x => [esc(x.storage), `${x.used_pct ?? "–"}%`, pctClass(x.used_pct)]), false),
     ];
     $$("#strips .strip").forEach((el, i) => { el.innerHTML = strips[i]; });
     $$("#strips [data-go]").forEach(a => a.onclick = () => { const g = a.dataset.go; g.startsWith("home/") ? homeFocus(g.slice(5)) : (location.hash = g); });
@@ -360,7 +363,7 @@ function sceneCts() {
 }
 const fmtBytes = b => b >= 1e9 ? (b / 1e9).toFixed(1) + " GB" : b >= 1e6 ? (b / 1e6).toFixed(1) + " MB" : b >= 1e3 ? Math.round(b / 1e3) + " KB" : Math.round(b) + " B";
 function sceneData() {
-  if (!S.scene) return;
+  if (!S.scene || (S.tm && S.tm.on)) return;     // the time machine is showing the past
   const o = S.overview || {}, n = o.net, alerts = Array.isArray(o.alerts) ? o.alerts : [];
   const net = S.net && (() => {
     const nic = (S.net.interfaces || []).find(i => i.iface === "nic0") || {}, sec = S.net.security || {};
@@ -383,6 +386,7 @@ const FOCUS_TABS = () => [["host", L("Overview", "نظرة عامة")], ["power"
   ...sceneCts().map(c => ["ct:" + c.vmid, c.name])];
 function homeFocus(key, push = true) {
   const home = $("#home"); if (!home || !S.scene || S.focus === key) return;
+  if (S.tm) tmExit();
   const first = !S.focus;
   S.focus = key;
   if (push) {

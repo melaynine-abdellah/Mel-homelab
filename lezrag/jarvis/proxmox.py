@@ -88,7 +88,14 @@ class Proxmox:
         return self.get(f"/nodes/{self.node}/storage")
 
     def storage_content(self, storage: str, content: str = "backup") -> list[dict]:
+        if content == "backup":
+            # Proxmox shows a backup file only to whoever may back that guest up (VM.Backup), a write privilege
+            # Lezrag's token doesn't have: the host helper lists them read-only instead (cached a minute)
+            vols = _backup_volumes()
+            if vols is not None:
+                return [v for v in vols if v.get("storage") == storage]
         return self.get(f"/nodes/{self.node}/storage/{storage}/content", content=content)
+
 
     def tasks(self, limit: int = 20, errors: bool = False, since: float | None = None) -> list[dict]:
         params: dict[str, Any] = {"limit": limit}
@@ -164,3 +171,19 @@ def human_uptime(seconds: float) -> str:
     if hours:
         return f"{hours}h {minutes}m"
     return f"{minutes}m"
+
+
+_backups_cache: dict[str, Any] = {"at": 0.0, "vols": None}
+
+
+def _backup_volumes() -> list[dict] | None:
+    if time.time() - _backups_cache["at"] < 60:
+        return _backups_cache["vols"]
+    try:
+        import json
+        from .tools_host import helper
+        vols = json.loads(helper("backups", timeout=60, limit=2_000_000) or "[]")
+    except Exception:
+        vols = None                                   # helper unreachable: fall back to the API
+    _backups_cache.update(at=time.time(), vols=vols)
+    return vols

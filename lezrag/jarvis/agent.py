@@ -100,6 +100,11 @@ def _clean_args(name: str, args) -> dict:
     return {k: v for k, v in args.items() if k in props}
 
 
+# Sources where the text is the owner's own (app/web chat, command line, ntfy from the owner's account).
+# Auto diagnosis is not one: its text comes from logs.
+OWNER_SOURCES = ("api", "agent", "ntfy")
+
+
 class Agent:
     def __init__(self, on_tool=None, complex: bool = False, max_tier: tools.Tier | None = None,
                  source: str = "agent", extra_system: str = "", direct: bool = False):
@@ -141,6 +146,9 @@ class Agent:
     def run(self, text: str):
         """The agent loop. Yields ("thought" | "delta", text), ("step", info), ("step_end", info),
         ("done", answer); everything is also published to the live view (live.py)."""
+        if self.source in OWNER_SOURCES:      # the owner's own words: web_fetch may open the links in them
+            from . import tools_web
+            tools_web.trust_text(text)
         if self.direct:
             try:
                 cmd = direct.parse(text)

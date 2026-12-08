@@ -8,6 +8,9 @@
   GET  /api/app/events                      timeline: alerts, recoveries, diagnoses, actions
   GET  /api/app/approvals/{id}              approval screen data (plan, target, diff)
   POST /api/app/approvals/{id}/approve|deny owner decision (the phone checks the fingerprint)
+  GET  /api/app/storage                     disks (+SMART), storages, thin pool, container disks, backups
+  GET  /api/app/forecast                    forecasts with their history and projection (?refresh=1 recomputes)
+  GET  /api/app/timeline?hours=1|6|24|168   the time machine: frames of the whole server, events, initial alerts
   GET  /api/app/ntfy                        where the app subscribes for pushes
   GET  /api/app/network                     network overview (+ security events)
   GET  /api/app/network/{part}              devices | rates | traffic | conns | sites | dns | files | http | captures | blocked
@@ -189,7 +192,9 @@ def ntfy():
 
     s = settings()
     pub = urlsplit(s.api_public_url)
-    return {"url": f"{pub.scheme}://{pub.hostname}", "topic": s.ntfy_topic}
+    # behind tailscale serve ntfy is on :8443 (HTTPS); on plain HTTP it is port 80 of the same host
+    url = f"https://{pub.hostname}:8443" if pub.scheme == "https" else f"http://{pub.hostname}"
+    return {"url": url, "topic": s.ntfy_topic, "token": s.ntfy_read_token}
 
 
 class ExecIn(BaseModel):
@@ -325,6 +330,39 @@ class FeedbackIn(BaseModel):
     run: str
     rating: int          # 1 good, -1 bad, 0 clears
     note: str = ""
+
+
+# --- storage, forecasts, the time machine ------------------------------------------------------------------------
+
+@router.get("/storage")
+def storage():
+    return _run("storage_overview")
+
+
+@router.get("/forecast")
+def forecast_all(refresh: bool = False):
+    from . import forecast
+    try:
+        return forecast.compute() if refresh else forecast.cached()
+    except Exception as exc:
+        raise HTTPException(502, f"{type(exc).__name__}: {exc}")
+
+
+@router.get("/timeline")
+def timeline_frames(request: Request, hours: int = 24):
+    """Gzipped when the client accepts it: a day is 1,440 frames (about 380 KB of JSON, 40 KB gzipped)."""
+    import gzip
+    import json
+    from fastapi.responses import Response
+    from . import timeline
+    try:
+        body = json.dumps(timeline.build(hours), separators=(",", ":")).encode()
+    except Exception as exc:
+        raise HTTPException(502, f"{type(exc).__name__}: {exc}")
+    if "gzip" in request.headers.get("accept-encoding", ""):
+        return Response(gzip.compress(body, 5), media_type="application/json",
+                        headers={"Content-Encoding": "gzip", "Vary": "Accept-Encoding"})
+    return Response(body, media_type="application/json")
 
 
 @router.post("/feedback")

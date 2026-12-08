@@ -20,6 +20,8 @@ import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.Lan
 import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.Thermostat
+import androidx.compose.material.icons.outlined.Storage
+import androidx.compose.material.icons.outlined.Timeline
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.PieChart
@@ -279,6 +281,8 @@ enum class Tab(val icon: ImageVector, val screen: Screen, val label: String, val
     NETWORK(Icons.Outlined.Lan, Screen.Network, tr("Network", "الشبكة"), defaultOn = false),
     BROWSER(Icons.Outlined.Public, Screen.Browser(), tr("Browser", "المتصفح"), defaultOn = false),
     HARDWARE(Icons.Outlined.Thermostat, Screen.Hardware, tr("Power & heat", "الطاقة والحرارة"), defaultOn = false),
+    STORAGE(Icons.Outlined.Storage, Screen.Storage, tr("Storage", "التخزين"), defaultOn = false),
+    FORECAST(Icons.Outlined.Timeline, Screen.Forecast, tr("Forecasts", "التنبؤات"), defaultOn = false),
     CHAT(LezragIcon, Screen.Chat(), tr("Chat", "المحادثة"), defaultOn = false),
     TERMINAL(Icons.Outlined.Terminal, Screen.Terminal(), tr("Terminal", "الطرفية")),
     SETTINGS(Icons.Outlined.Tune, Screen.Settings, tr("Settings", "الإعدادات"), locked = true),

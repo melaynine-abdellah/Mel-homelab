@@ -208,6 +208,12 @@ def run_once() -> list[Finding]:
         net_findings += tools_hw.checks()
     except Exception as exc:
         print(f"hardware checks: {exc}", file=sys.stderr)
+    try:                    # hourly storage history (SMART counters, thin metadata), then the forecasts
+        from . import forecast, tools_storage
+        tools_storage.sample()
+        net_findings += forecast.findings()
+    except Exception as exc:
+        print(f"storage/forecast: {exc}", file=sys.stderr)
 
     with db.connect() as conn:
         try:
@@ -295,6 +301,12 @@ def summary() -> str:
         lines += [f"• {r['message']}" for r in firing]
     else:
         lines.append(t("No alerts firing ✓", "لا توجد تنبيهات قائمة ✓"))
+
+    try:
+        from . import forecast
+        lines += forecast.summary_lines()
+    except Exception as exc:
+        print(f"forecast summary: {exc}", file=sys.stderr)
 
     text = "\n".join(lines)
     notify.send(t("☀️ Lezrag: morning summary", "☀️ لزرگ: ملخص الصباح"), text, "low", ["sunny"])

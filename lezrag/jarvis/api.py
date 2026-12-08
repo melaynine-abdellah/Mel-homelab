@@ -2,8 +2,6 @@
 
   GET  /                          the web interface (laptop browser), assets under /static
   GET  /api/chats[/{id}]            saved conversations; PATCH renames, DELETE removes
-  POST /approvals/{id}/approve    ntfy "Approve" button (one-time token in ?t=)
-  POST /approvals/{id}/deny       ntfy "Deny" button
   POST /api/chat                  {"message", "session"}            Bearer JARVIS_API_TOKEN
   POST /api/voice                 multipart audio + session          Bearer JARVIS_API_TOKEN
   GET  /api/status                server status + active alerts      Bearer JARVIS_API_TOKEN
@@ -414,21 +412,10 @@ def approvals_list():
     return approvals.pending()
 
 
-def _decide(fn, rid: str, t: str):
-    try:
-        return fn(rid, t)
-    except approvals.ApprovalError as exc:
-        raise HTTPException(exc.status, str(exc))
-
-
-@app.post("/approvals/{rid}/approve")
-def approve(rid: str, t: str = ""):
-    return _decide(approvals.approve, rid, t)
-
-
-@app.post("/approvals/{rid}/deny")
-def deny(rid: str, t: str = ""):
-    return _decide(approvals.deny, rid, t)
+# No approval endpoint outside the Bearer token: the old ntfy buttons (/approvals/{id}/approve?t=...) carried a
+# one-time token inside the notification, so whoever could read ntfy could approve without the fingerprint.
+# Decisions now go only through /api/app/approvals/{id}/approve|deny (the phone checks the fingerprint) and
+# /api/web/approvals/{id}/approve (the PIN unlock).
 
 
 # --- diagnosis worker ----------------------------------------------------------------

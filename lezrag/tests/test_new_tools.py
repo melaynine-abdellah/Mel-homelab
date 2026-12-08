@@ -154,5 +154,59 @@ class Web(unittest.TestCase):
         self.assertEqual(r[1]["url"], "https://example.com/")
 
 
+class Exfiltration(unittest.TestCase):
+    """A page or a log line must not be able to make Lezrag read a secret or send data out."""
+
+    def setUp(self):
+        W._search_hosts.clear()
+        W._owner_hosts.clear()
+
+    def test_more_secret_paths(self):
+        for p in ("/proc/1/environ", "/root/.bash_history", "/var/lib/tailscale/tailscaled.state",
+                  "/data/coolify/applications/x/.env", "/srv/app/.env.production", "/root/.git-credentials",
+                  "/etc/ssl/private/site.pem", "/var/lib/docker/containers/abc/config.v2.json", "/opt/db_password.txt"):
+            with self.assertRaises(ToolRefused, msg=p):
+                F.check_path(p)
+        for ok in ("/etc/passwd", "/etc/nginx/nginx.conf", "/var/log/syslog"):
+            self.assertEqual(F.check_path(ok), ok)
+
+    def test_links_are_resolved(self):
+        real = F._run
+        try:
+            F._run = lambda t, cmd, timeout=40: {"output": "/etc/shadow\n"}
+            with self.assertRaises(ToolRefused):
+                F._real("host", "/tmp/innocent")
+            F._run = lambda t, cmd, timeout=40: {"output": "/etc/hosts\n"}
+            self.assertEqual(F._real("host", "/tmp/link"), "/etc/hosts")
+        finally:
+            F._run = real
+
+    def test_fetch_unknown_site_refused(self):
+        with self.assertRaises(ToolRefused):
+            W.check_fetch("https://evil.example/?d=secret")
+
+    def test_fetch_docs_search_and_owner(self):
+        real = W._internal
+        W._internal = lambda host: False
+        try:
+            self.assertEqual(W.check_fetch("https://pve.proxmox.com/wiki/Main_Page"), "pve.proxmox.com")
+            W._learn(W._search_hosts, "https://blog.example.net/post")
+            self.assertEqual(W.check_fetch("https://blog.example.net/other"), "blog.example.net")
+            W.trust_text("please read https://my.site.example/page and tell me")
+            self.assertEqual(W.check_fetch("https://my.site.example/x"), "my.site.example")
+        finally:
+            W._internal = real
+
+    def test_fetch_internal_refused_unless_owner_wrote_it(self):
+        for u in ("http://127.0.0.1/jarvis/json", "http://192.168.100.53:8080/", "http://[::1]/", "http://100.64.1.2/"):
+            with self.assertRaises(ToolRefused, msg=u):
+                W.check_fetch(u)
+        W._learn(W._search_hosts, "http://192.168.100.49/")          # a search result can't open the LAN
+        with self.assertRaises(ToolRefused):
+            W.check_fetch("http://192.168.100.49/")
+        W.trust_text("check http://192.168.100.49:8000 please")
+        self.assertEqual(W.check_fetch("http://192.168.100.49:8000/"), "192.168.100.49")
+
+
 if __name__ == "__main__":
     unittest.main()

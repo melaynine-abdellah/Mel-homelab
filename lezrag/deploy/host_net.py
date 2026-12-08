@@ -336,6 +336,23 @@ def wan_report(minutes: int) -> dict:
     return out_
 
 
+def wan_hours(days: int) -> dict:
+    """Internet line quality by hour of the day (local time) and by day, over the last days: for Lezrag's
+    forecasts ("evenings are worse"). Small, unlike the per-minute points."""
+    start = time.time() - max(1, min(int(days), 14)) * 86400
+    hours = q("SELECT CAST(strftime('%H', t, 'unixepoch', 'localtime') AS INTEGER) h, SUM(sent) sent, SUM(lost) lost, "
+              "AVG(avg_ms) avg_ms, COUNT(DISTINCT t) minutes FROM wan WHERE role = 'internet' AND t >= ? GROUP BY h ORDER BY h",
+              (start,))
+    by_day = q("SELECT strftime('%Y-%m-%d', t, 'unixepoch', 'localtime') d, SUM(sent) sent, SUM(lost) lost, "
+               "AVG(avg_ms) avg_ms FROM wan WHERE role = 'internet' AND t >= ? GROUP BY d ORDER BY d", (start,))
+    pct = lambda r: round(100 * r["lost"] / r["sent"], 2) if r["sent"] else None
+    return {"days": days,
+            "hours": [{"h": r["h"], "loss_pct": pct(r), "avg_ms": round(r["avg_ms"], 1) if r["avg_ms"] else None,
+                       "minutes": r["minutes"]} for r in hours],
+            "by_day": [{"day": r["d"], "loss_pct": pct(r), "avg_ms": round(r["avg_ms"], 1) if r["avg_ms"] else None}
+                       for r in by_day]}
+
+
 def cleanup(c) -> None:
     for table, days in KEEP_DAYS.items():
         c.execute(f"DELETE FROM {table} WHERE t < ?", (time.time() - days * 86400,))
@@ -622,6 +639,8 @@ def main(argv: list[str]) -> None:
         out(res)
     elif cmd == "wan":            # internet line quality: loss and latency to router, provider, internet
         out(wan_report(mins(0, 60)))
+    elif cmd == "wan-hours":      # loss and latency by hour of the day and by day, over N days (default 14)
+        out(wan_hours(int(argv[1]) if len(argv) > 1 and argv[1].isdigit() else 14))
     elif cmd == "blocked":
         out([{"ip": k, **v} for k, v in _blocked().items()])
     else:

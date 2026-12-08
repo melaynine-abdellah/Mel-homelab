@@ -19,7 +19,7 @@ from .registry import REGISTRY, Tier, Tool, ToolRefused  # noqa: F401  (re-expor
 
 # importing the domain modules registers their tools
 from . import tools_proxmox, tools_coolify, tools_host, tools_memory, tools_phone, tools_net, tools_hw  # noqa: E402,F401
-from . import tools_sites, tools_files, tools_web  # noqa: E402,F401
+from . import tools_storage, forecast, timeline, tools_sites, tools_files, tools_web  # noqa: E402,F401
 from .i18n import t
 
 

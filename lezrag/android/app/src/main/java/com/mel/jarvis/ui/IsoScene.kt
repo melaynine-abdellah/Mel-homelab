@@ -97,7 +97,7 @@ import kotlin.math.roundToInt
  * faint grid, the Proxmox host on a lit platform in the middle, every container on its own platform around
  * it, joined to the host by pipes with light flowing along them (grey when stopped, red when in trouble),
  * and a small floating card over each platform. Each container gets a building that hints at what it does:
- * towers for web apps, a block for an app, drums for storage, a hall for builds, a mast for Lezrag itself.
+ * towers for web apps, a block for an app, drums for storage, a hall for builds, a glowing core for Lezrag itself.
  */
 
 private const val W = 20f                      // side of the default floor in grid units (the automatic places assume it)
@@ -432,7 +432,7 @@ private fun kindOf(ct: Ct) = when {
 }
 
 /** Height of each kind's building, for placing its card above it. */
-private fun topOf(k: Kind) = when (k) { Kind.WEB -> 3.4f; Kind.APP -> 2.4f; Kind.STORAGE -> 2.0f; Kind.BUILD -> 1.8f; Kind.LEZRAG -> 4.6f; Kind.LAB -> 2.9f; Kind.OTHER -> 2f }
+private fun topOf(k: Kind) = when (k) { Kind.WEB -> 3.4f; Kind.APP -> 2.4f; Kind.STORAGE -> 2.0f; Kind.BUILD -> 1.8f; Kind.LEZRAG -> 3.6f; Kind.LAB -> 2.9f; Kind.OTHER -> 2f }
 
 private const val MIN_ZOOM = 0.6f
 private const val MAX_ZOOM = 5f
@@ -627,7 +627,7 @@ fun IsoScene(
                                 "host" -> host(local(p, s, HS), hostAlert, pulse)
                                 "router" -> router(local(p, s, RS), net!!, pulse)
                                 "power" -> powerUnit(p, s, hw, spin, pulse)
-                                else -> platform(p, s.x, s.y, s.s, byKey.getValue(k), pulse)
+                                else -> platform(p, s.x, s.y, s.s, byKey.getValue(k), pulse, flow = flow)
                             }
                         }
                         if (k == focus && focusK > 0f) {
@@ -919,13 +919,15 @@ private fun DrawScope.patch(p: P, x0: Float, y0: Float, x1: Float, y1: Float, gl
 /** One container's platform and building, large: the top of its detail page (the home scene zooms into it). */
 @Composable
 fun ContainerHero(ct: Ct, modifier: Modifier) {
-    val pulse by rememberInfiniteTransition(label = "hero").animateFloat(0.6f, 1f, infiniteRepeatable(tween(1500), RepeatMode.Reverse), label = "p")
+    val heroAnim = rememberInfiniteTransition(label = "hero")
+    val pulse by heroAnim.animateFloat(0.6f, 1f, infiniteRepeatable(tween(1500), RepeatMode.Reverse), label = "p")
+    val flow by heroAnim.animateFloat(0f, 1f, infiniteRepeatable(tween(2600, easing = LinearEasing)), label = "f")
     Canvas(modifier) {
         AC = Color(0xFF22E0BF)
         val top = 0.35f + topOf(kindOf(ct)) + 0.7f
         val p = fit(size.width, size.height, -2.5f, -2.5f, 6.5f, 6.5f, top)
         patch(p, -2.5f, -2.5f, 6.5f, 6.5f, colorOf(ct), pulse)
-        platform(p, 0f, 0f, 4f, ct, pulse, hero = true)
+        platform(p, 0f, 0f, 4f, ct, pulse, hero = true, flow = flow)
     }
 }
 
@@ -1099,7 +1101,7 @@ private fun DrawScope.slab(p: P, x: Float, y: Float, s: Float, h: Float, accent:
     } else poly(top, null, Color.White.copy(alpha = 0.10f), 1.2f)
 }
 
-private fun DrawScope.platform(p0: P, x0: Float, y0: Float, s0: Float, ct: Ct, pulse: Float, hero: Boolean = false) {
+private fun DrawScope.platform(p0: P, x0: Float, y0: Float, s0: Float, ct: Ct, pulse: Float, hero: Boolean = false, flow: Float = 0f) {
     val col = colorOf(ct)
     val bad = ct.problem != null
     slab(p0, x0, y0, s0, 0.35f, col, lit = bad || (hero && ct.running), pulse = pulse)
@@ -1129,7 +1131,7 @@ private fun DrawScope.platform(p0: P, x0: Float, y0: Float, s0: Float, ct: Ct, p
             box(p, x + 0.4f, y + 0.8f, z + 1.2f, 3.2f, 0.8f, 0.45f, STRUCT.shade(1.1f))
             for (k in 0 until 5) drawLine(win, p.o(x + 0.7f + k * 0.6f, y + 3.2f, z + 0.3f), p.o(x + 0.7f + k * 0.6f, y + 3.2f, z + 0.9f), 2f)
         }
-        Kind.LEZRAG -> mast(p, x + s / 2, y + s / 2, z, 4.3f, col, ct.running)
+        Kind.LEZRAG -> core(p, x + s / 2, y + s / 2, z, col, ct.running, pulse, flow)
         Kind.LAB -> {      // a bit of everything: an app tower, a database drum, a small workshop
             val k = s / 4f
             box(p, x + 0.4f * k, y + 0.5f * k, z, 1.4f * k, 1.4f * k, 2.6f * k, STRUCT)
@@ -1156,7 +1158,46 @@ private fun DrawScope.drum(p: P, cx: Float, cy: Float, z: Float, r: Float, h: Fl
     drawArc(ring, 0f, 180f, false, Offset(m.x - rx, m.y - ry), Size(2 * rx, 2 * ry), style = Stroke(1.5f))
 }
 
-/** A lattice mast with a light on top: Lezrag's own container. */
+/**
+ * Lezrag itself: a round two-step plinth and, floating over it, the glowing orb the app shows everywhere (its chat
+ * button), lit from below, with a ring around it and a satellite on the ring. Red when it has a problem; grey and
+ * still when stopped. [flow] (0..1, looping) turns the satellite; [pulse] breathes the glow.
+ */
+private fun DrawScope.core(p: P, cx: Float, cy: Float, z: Float, col: Color, on: Boolean, pulse: Float, flow: Float) {
+    val tone = if (on) col else C.sub
+    drum(p, cx, cy, z, 1.45f, 0.32f, tone.copy(alpha = 0.3f))
+    drum(p, cx, cy, z + 0.32f, 0.95f, 0.28f, tone.copy(alpha = if (on) 0.85f else 0.3f))
+    val padTop = z + 0.6f
+    val c = p.o(cx, cy, padTop + 1.7f)                 // the orb's centre
+    val r = 0.72f * p.u
+    val base = p.o(cx, cy, padTop)
+    // its shadow on the plinth, and the light rising to it
+    drawOval(Color.Black.copy(alpha = 0.35f), Offset(base.x - r * 0.9f, base.y - r * 0.3f), Size(r * 1.8f, r * 0.6f))
+    if (on) drawRect(Brush.verticalGradient(listOf(tone.copy(alpha = 0.3f * pulse), tone.copy(alpha = 0f)), c.y, base.y),
+        Offset(base.x - r * 0.32f, c.y), Size(r * 0.64f, base.y - c.y))
+    // the ring: a level circle around the orb (its back half behind the orb, its front half in front)
+    val rx = 1.3f * 1.2247f * p.u; val ry = 1.3f * 0.7071f * p.u
+    val ringTL = Offset(c.x - rx, c.y - ry); val ringSize = Size(2 * rx, 2 * ry)
+    val ringCol = tone.copy(alpha = if (on) 0.6f else 0.25f)
+    val a = flow * 2f * Math.PI.toFloat()
+    val sat = Offset(c.x + rx * kotlin.math.cos(a), c.y + ry * kotlin.math.sin(a))
+    val satFront = kotlin.math.sin(a) > 0f
+    val satR = 0.13f * p.u
+    drawArc(ringCol, 180f, 180f, false, ringTL, ringSize, style = Stroke(1.6f))
+    if (on && !satFront) drawCircle(Color.White.copy(alpha = 0.45f), satR, sat)
+    // the orb: a soft halo, then the sphere lit from the upper left
+    if (on) drawCircle(Brush.radialGradient(listOf(tone.copy(alpha = 0.32f * pulse), Color.Transparent), c, r * 2.6f), r * 2.6f, c)
+    val hi = if (on) androidx.compose.ui.graphics.lerp(Color.White, tone, 0.45f) else tone.shade(1.25f)
+    drawCircle(Brush.radialGradient(listOf(hi, tone, tone.shade(0.4f)), c + Offset(-r * 0.35f, -r * 0.4f), r * 1.55f), r, c)
+    drawCircle(Color.White.copy(alpha = 0.08f), r, c, style = Stroke(1f))
+    drawArc(ringCol, 0f, 180f, false, ringTL, ringSize, style = Stroke(1.8f))
+    if (on && satFront) {
+        drawCircle(tone.copy(alpha = 0.35f), satR * 2.2f, sat)
+        drawCircle(Color.White, satR, sat)
+    }
+}
+
+/** A lattice mast with a light on top (no longer drawn: Lezrag is a [core] now). */
 private fun DrawScope.mast(p: P, cx: Float, cy: Float, z: Float, h: Float, col: Color, on: Boolean) {
     val line = Color(0xFFB8BCC4).copy(alpha = 0.75f)
     val base = 1.1f; val topR = 0.25f

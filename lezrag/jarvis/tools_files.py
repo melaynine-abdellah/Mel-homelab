@@ -32,10 +32,25 @@ MAX_OUT = 18000                    # characters fs_read returns at most (run_she
 MAX_READ = 2000                    # lines per fs_read, like opencode
 SKIP_DIRS = ("proc", "sys", "dev", "run", "node_modules", ".git", "__pycache__")
 
+# Reading runs without approval and a page or a log line can steer the model, so anything that holds a secret is
+# refused. Paths are compared after links are resolved on the target (_real), so /proc/1/root/etc/shadow or a link
+# to a key is caught too.
 _SECRET = [
-    "/etc/shadow", "/etc/gshadow", "/etc/shadow-", "/etc/gshadow-", "/etc/jarvis/secrets.env", "/root/credentials.txt",
-    "/etc/pve/priv/*", "/etc/pve/priv", "*/.ssh/id_*", "/etc/ssh/ssh_host_*_key", "/var/lib/jarvis/.ssh/*",
-    "/etc/cloudflared/*.json", "/root/.cloudflared/*.json", "*.key", "/data/coolify/source/.env",
+    # system accounts and keys
+    "/etc/shadow", "/etc/gshadow", "/etc/shadow-", "/etc/gshadow-", "/etc/pve/priv/*", "/etc/pve/priv",
+    "/etc/pve/nodes/*/priv/*", "*/.ssh/id_*", "/etc/ssh/ssh_host_*_key", "*.key", "*.pem", "*.p12", "*.pfx",
+    "*.jks", "*.kdbx", "*/private/*", "/etc/wireguard/*", "/var/lib/tailscale/*",
+    # Lezrag's own and the owner's secrets
+    "/etc/jarvis/secrets.env", "/var/lib/jarvis/.ssh/*", "/root/credentials.txt", "/var/lib/ntfy/*",
+    # apps and services: env files, cloud and tool logins
+    "*.env", "*/.env", "*/.env.*", "/data/coolify/source/.env", "/data/coolify/ssh/*",
+    "/var/lib/docker/containers/*/config.v2.json", "/etc/cloudflared/*.json", "/root/.cloudflared/*",
+    "*/.git-credentials", "*/.netrc", "*/.pgpass", "*/.my.cnf", "*/.npmrc", "*/.pypirc", "*/.docker/config.json",
+    "*/.aws/*", "*/.kube/config", "*/.config/rclone/*", "*/.config/gh/*",
+    # shell histories and other processes' memory and environment
+    "*/.*_history", "*/.histfile", "/proc/*/environ", "/proc/*/cmdline", "/proc/*/mem", "/proc/kcore",
+    # names that say it
+    "*secret*", "*credential*", "*password*",
 ]
 
 
@@ -165,6 +180,13 @@ def _run(target: str, cmd: str, timeout: int = 40) -> dict:
     return run_shell(target, cmd, timeout)
 
 
+def _real(target: str, path: str) -> str:
+    """The path with every link resolved on the target, checked again (a link must not lead to a secret)."""
+    out = _run(target, f"readlink -f -- {q(path)} 2>/dev/null", 20)["output"].strip().splitlines()
+    real = out[-1].strip() if out else ""
+    return check_path(real) if real.startswith("/") else path
+
+
 def _cat(target: str, path: str) -> str | None:
     """The whole file as text, or None if it does not exist. Read as base64 so nothing is lost on the way, in pieces
     of READ_PIECE bytes: run_shell keeps only the last 20,000 characters of an output."""
@@ -230,6 +252,7 @@ def _skip_dirs() -> str:
       domain="host")
 def fs_read(target: str, path: str, offset: int = 1, limit: int = MAX_READ) -> dict:
     t, p = check_target(target), check_path(path)
+    p = _real(t, p)
     a = max(1, int(offset or 1))
     b = a + max(1, min(int(limit or MAX_READ), MAX_READ)) - 1
     cmd = (f"if [ -d {q(p)} ]; then echo __DIR__; ls -la {q(p)} | sed -n '{a},{b}p' | head -c {MAX_OUT}; "
@@ -261,6 +284,7 @@ def fs_read(target: str, path: str, offset: int = 1, limit: int = MAX_READ) -> d
       domain="host")
 def fs_glob(target: str, pattern: str, path: str = "/") -> dict:
     t, root = check_target(target), check_path(path or "/")
+    root = _real(t, root)
     pat = (pattern or "").strip()
     if not pat or len(pat) > 200:
         raise ToolRefused("give a pattern like '*.conf'")
@@ -279,6 +303,7 @@ def fs_glob(target: str, pattern: str, path: str = "/") -> dict:
       domain="host")
 def fs_grep(target: str, pattern: str, path: str = "/etc", include: str = "") -> dict:
     t, root = check_target(target), check_path(path or "/etc")
+    root = _real(t, root)
     if not pattern or len(pattern) > 300:
         raise ToolRefused("give a pattern")
     inc = f"--include={q(include)}" if include else ""

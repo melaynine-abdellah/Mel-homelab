@@ -1,7 +1,8 @@
-# ntfy server for Jarvis. Anyone on the LAN / tailnet can read; only Jarvis's token can publish.
+# ntfy server for Jarvis. Nobody reads or publishes without a token: Jarvis has a read-write one (NTFY_TOKEN),
+# the phone app a read-only one (NTFY_READ_TOKEN, handed out by /api/app/ntfy behind the API token).
 base-url: "http://__IP__"
 listen-http: ":80"
 cache-file: "/var/cache/ntfy/cache.db"
 cache-duration: "72h"
 auth-file: "/var/lib/ntfy/user.db"
-auth-default-access: "read-only"
+auth-default-access: "deny-all"

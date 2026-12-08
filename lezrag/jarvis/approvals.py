@@ -64,10 +64,12 @@ def request(t: Tool, args: dict, source: str) -> dict:
         tr(f"🔐 Lezrag needs your approval ({rid})", f"🔐 لزرگ يطلب موافقتك ({rid})"),
         f"{plan}\n\n" + tr(f"The request expires in {s.approval_ttl_min} minutes.", f"تنتهي صلاحية الطلب بعد {s.approval_ttl_min} دقائق."),
         "low" if source == TYPED else "high", ["lock"],
+        # No secret in the message: the app reads only the id from these addresses and decides through the API,
+        # after the fingerprint. (They used to carry ?t=<token>, which let any ntfy reader approve.)
         actions=[
-            {"action": "http", "label": tr("✅ Approve", "✅ موافقة"), "url": f"{base}/approve?t={token}", "method": "POST",
+            {"action": "http", "label": tr("✅ Approve", "✅ موافقة"), "url": f"{base}/approve", "method": "POST",
              "clear": True},
-            {"action": "http", "label": tr("❌ Deny", "❌ رفض"), "url": f"{base}/deny?t={token}", "method": "POST", "clear": True},
+            {"action": "http", "label": tr("❌ Deny", "❌ رفض"), "url": f"{base}/deny", "method": "POST", "clear": True},
         ],
     )
     return {"pending_approval": rid, "status": "sent to the owner's phone for approval",

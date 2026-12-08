@@ -69,8 +69,13 @@ class PushService : Service() {
         if (prefs.since.isBlank()) prefs.since = (System.currentTimeMillis() / 1000).toString()
         while (scope.isActive) {
             try {
+                if (prefs.ntfyToken.isBlank())
+                    prefs.ntfyToken = JSONObject(Api(prefs).get("/api/app/ntfy")).optString("token")
                 val url = "${prefs.ntfyBase}/jarvis/json?since=${prefs.since}"
-                http.newCall(Request.Builder().url(url).build()).execute().use { resp ->
+                val req = Request.Builder().url(url)
+                if (prefs.ntfyToken.isNotBlank()) req.header("Authorization", "Bearer ${prefs.ntfyToken}")
+                http.newCall(req.build()).execute().use { resp ->
+                    if (resp.code == 401 || resp.code == 403) prefs.ntfyToken = ""   // fetch a fresh one next time
                     if (!resp.isSuccessful) throw ApiError(resp.code, "ntfy ${resp.code}")
                     val src = resp.body!!.source()
                     while (scope.isActive) {

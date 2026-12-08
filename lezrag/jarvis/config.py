@@ -65,6 +65,7 @@ class Settings:
     ntfy_url: str            # how Jarvis reaches ntfy (localhost)
     ntfy_topic: str
     ntfy_token: str
+    ntfy_read_token: str     # read-only, for the phone app (handed out by /api/app/ntfy)
     api_public_url: str      # how the phone reaches the Jarvis API (approval buttons)
     api_token: str
     approval_ttl_min: int
@@ -117,6 +118,7 @@ def settings() -> Settings:
         ntfy_url=env.get("NTFY_URL", "http://127.0.0.1").rstrip("/"),
         ntfy_topic=env.get("NTFY_TOPIC", "jarvis"),
         ntfy_token=env.get("NTFY_TOKEN", ""),
+        ntfy_read_token=env.get("NTFY_READ_TOKEN", ""),
         api_public_url=env.get("JARVIS_API_PUBLIC_URL", "http://192.168.100.53:8080").rstrip("/"),
         api_token=env.get("JARVIS_API_TOKEN", ""),
         approval_ttl_min=_int("JARVIS_APPROVAL_TTL_MIN", 10),

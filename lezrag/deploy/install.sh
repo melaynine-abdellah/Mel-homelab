@@ -63,7 +63,9 @@ if ! command -v ntfy >/dev/null; then
     apt-get install -y -qq ntfy >/dev/null
 fi
 IP=$(ip -4 -o addr show eth0 | awk '{print $4}' | cut -d/ -f1)
+HTTPS_BASE=$(grep -s '^base-url: "https://' /etc/ntfy/server.yml || true)   # set by host_ts_serve.sh: keep it
 sed "s|__IP__|$IP|" "$D/ntfy-server.yml" > /etc/ntfy/server.yml
+[ -z "$HTTPS_BASE" ] || sed -i "s|^base-url:.*|$HTTPS_BASE|" /etc/ntfy/server.yml
 install -d -o ntfy -g ntfy /var/cache/ntfy /var/lib/ntfy
 systemctl enable -q ntfy
 systemctl restart ntfy
@@ -76,6 +78,16 @@ if ! grep -q '^NTFY_TOKEN=tk_' /etc/jarvis/secrets.env; then
     TOKEN=$(ntfy token add jarvis 2>&1 | grep -o 'tk_[A-Za-z0-9]*')
     sed -i "s|^NTFY_TOKEN=.*|NTFY_TOKEN=$TOKEN|" /etc/jarvis/secrets.env
     echo "    ntfy token written to secrets.env"
+fi
+if ! grep -q '^NTFY_READ_TOKEN=tk_' /etc/jarvis/secrets.env; then   # the phone app: read-only, topic jarvis
+    if ! ntfy user list 2>&1 | grep -q '^user phone'; then
+        NTFY_PASSWORD=$(openssl rand -base64 24) ntfy user add phone >/dev/null
+    fi
+    ntfy access phone jarvis read-only >/dev/null
+    TOKEN=$(ntfy token add phone 2>&1 | grep -o 'tk_[A-Za-z0-9]*')
+    grep -q '^NTFY_READ_TOKEN=' /etc/jarvis/secrets.env || echo 'NTFY_READ_TOKEN=' >> /etc/jarvis/secrets.env
+    sed -i "s|^NTFY_READ_TOKEN=.*|NTFY_READ_TOKEN=$TOKEN|" /etc/jarvis/secrets.env
+    echo "    ntfy read token for the phone written to secrets.env"
 fi
 
 echo "==> systemd"

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Lezrag itself is reached over HTTPS on the tailnet (tailscale serve, a real Let's Encrypt certificate),
+  so plain HTTP to any *.ts.net name is refused here, below the app's own code.
+  Plain HTTP stays allowed elsewhere only because the in-app browser checks home services that have no TLS.
+  Only system certificates are trusted (no user-added CAs).
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">ts.net</domain>
+    </domain-config>
+</network-security-config>

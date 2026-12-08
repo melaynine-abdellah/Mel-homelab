@@ -58,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mel.jarvis.AppState
 import com.mel.jarvis.PushService
+import com.mel.jarvis.normalizeServer
 import com.mel.jarvis.Screen
 import kotlinx.coroutines.launch
 import androidx.lifecycle.lifecycleScope
@@ -81,9 +82,11 @@ fun SettingsScreen(state: AppState) {
                 Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
                     Field(Icons.Outlined.Dns, tr("Server address", "عنوان الخادم"), server, { server = it }, KeyboardType.Uri)
                     Field(Icons.Outlined.Key, tr("Access token", "رمز الدخول"), token, { token = it }, KeyboardType.Password, secret = true)
+                    if (!normalizeServer(server).startsWith("https://")) T(
+                        tr("Not encrypted. Use the Tailscale address (…ts.net) for HTTPS.",
+                            "غير مشفّر. استخدم عنوان Tailscale (…ts.net) للاتصال عبر HTTPS."), 14, C.amber)
                     PrimaryButton(tr("Save and connect", "حفظ واتصال"), null, {
-                        server = server.trim().trimEnd('/').ifBlank { "http://192.168.100.53:8080" }
-                            .let { if (it.startsWith("http")) it else "http://$it" }
+                        server = normalizeServer(server)
                         token = token.trim()
                         p.server = server; p.token = token
                         scope.launch {

@@ -82,7 +82,7 @@ const ISO = (() => {
     if (/app|laravel/.test(n)) return "APP";
     return "OTHER";
   }
-  const topOf = k => ({ WEB: 3.4, APP: 2.4, STORAGE: 2, BUILD: 1.8, LEZRAG: 4.6, LAB: 2.9, OTHER: 2 })[k];
+  const topOf = k => ({ WEB: 3.4, APP: 2.4, STORAGE: 2, BUILD: 1.8, LEZRAG: 3.6, LAB: 2.9, OTHER: 2 })[k];
   const colorOf = ct => ct.problem ? RED : !ct.running ? SUB : AC;
 
   /* the projection: grid (x, y, height z) to the screen */
@@ -258,6 +258,40 @@ const ISO = (() => {
     oval(b, rgba(shade(STRUCT, .55))); oval(t, rgba(STRUCT)); oval(t, null, ring);
     oval(p.o(x, y, z + h * .45), null, ring, 0, Math.PI);
   }
+  /* Lezrag itself: a round two-step plinth and, floating over it, the glowing orb the app shows everywhere, lit from
+     below, with a ring around it and a satellite on the ring. Red on a problem; grey and still when stopped. */
+  function core(ctx, p, x, y, z, col, on, pulse, flow) {
+    const tone = on ? col : SUB;
+    drum(ctx, p, x, y, z, 1.45, .32, rgba(tone, .3));
+    drum(ctx, p, x, y, z + .32, .95, .28, rgba(tone, on ? .85 : .3));
+    const padTop = z + .6, c = p.o(x, y, padTop + 1.7), r = .72 * p.u, base = p.o(x, y, padTop);
+    // its shadow on the plinth, and the light rising to it
+    ctx.beginPath(); ctx.ellipse(base[0], base[1], r * .9, r * .3, 0, 0, Math.PI * 2); ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.fill();
+    if (on) {
+      const g = ctx.createLinearGradient(0, c[1], 0, base[1]);
+      g.addColorStop(0, rgba(tone, .3 * pulse)); g.addColorStop(1, rgba(tone, 0));
+      ctx.fillStyle = g; ctx.fillRect(base[0] - r * .32, c[1], r * .64, base[1] - c[1]);
+    }
+    // the ring: a level circle around the orb (back half behind it, front half in front)
+    const rx = 1.3 * 1.2247 * p.u, ry = 1.3 * .7071 * p.u, ringCol = rgba(tone, on ? .6 : .25);
+    const arc = (from, to, w) => { ctx.beginPath(); ctx.ellipse(c[0], c[1], rx, ry, 0, from, to); ctx.strokeStyle = ringCol; ctx.lineWidth = w; ctx.stroke(); };
+    const a = flow * Math.PI * 2, sat = [c[0] + rx * Math.cos(a), c[1] + ry * Math.sin(a)], front = Math.sin(a) > 0, satR = .13 * p.u;
+    arc(Math.PI, Math.PI * 2, 1.6 * D);
+    if (on && !front) dot(ctx, "rgba(255,255,255,.45)", satR, sat);
+    // the orb: a soft halo, then the sphere lit from the upper left
+    if (on) {
+      const h = ctx.createRadialGradient(c[0], c[1], 0, c[0], c[1], r * 2.6);
+      h.addColorStop(0, rgba(tone, .32 * pulse)); h.addColorStop(1, rgba(tone, 0));
+      ctx.fillStyle = h; ctx.beginPath(); ctx.arc(c[0], c[1], r * 2.6, 0, Math.PI * 2); ctx.fill();
+    }
+    const hi = on ? tone.map(v => 255 + (v - 255) * .45) : shade(tone, 1.25);
+    const o = ctx.createRadialGradient(c[0] - r * .35, c[1] - r * .4, 0, c[0] - r * .35, c[1] - r * .4, r * 1.55);
+    o.addColorStop(0, rgba(hi)); o.addColorStop(.5, rgba(tone)); o.addColorStop(1, rgba(shade(tone, .4)));
+    ctx.fillStyle = o; ctx.beginPath(); ctx.arc(c[0], c[1], r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,.08)"; ctx.lineWidth = 1; ctx.stroke();
+    arc(0, Math.PI, 1.8 * D);
+    if (on && front) { dot(ctx, rgba(tone, .35), satR * 2.2, sat); dot(ctx, "#fff", satR, sat); }
+  }
   function mast(ctx, p, x, y, z, h, col, on) {
     const ln = rgba(hex("#b8bcc4"), .75), base = 1.1, topR = .25;
     const leg = (sx, sy, f) => { const r = base + (topR - base) * f; return p.o(x + sx * r, y + sy * r, z + h * f); };
@@ -277,7 +311,7 @@ const ISO = (() => {
     dot(ctx, rgba(on ? col : SUB), 3.5 * D, tip);
   }
   /** A container's platform and the building that hints at what it does. */
-  function platform(ctx, p0, x0, y0, s0, ct, pulse) {
+  function platform(ctx, p0, x0, y0, s0, ct, pulse, flow = 0) {
     const col = colorOf(ct), bad = !!ct.problem;
     slab(ctx, p0, x0, y0, s0, .35, col, bad, pulse);
     const k = s0 / 4, b0 = p0.o(x0, y0);
@@ -304,7 +338,7 @@ const ISO = (() => {
         box(ctx, p, x + .4, y + .8, z + 1.2, 3.2, .8, .45, shade(STRUCT, 1.1));
         for (let q = 0; q < 5; q++) line(ctx, win, p.o(x + .7 + q * .6, y + 3.2, z + .3), p.o(x + .7 + q * .6, y + 3.2, z + .9), 2 * D + .2);
         break;
-      case "LEZRAG": mast(ctx, p, x + s / 2, y + s / 2, z, 4.3, col, ct.running); break;
+      case "LEZRAG": core(ctx, p, x + s / 2, y + s / 2, z, col, ct.running, pulse, flow); break;
       case "LAB":
         box(ctx, p, x + .4, y + .5, z, 1.4, 1.4, 2.6, STRUCT);
         for (let q = .4; q < 2.4; q += .45) line(ctx, win, p.o(x + .6, y + 1.9, z + q), p.o(x + 1.6, y + 1.9, z + q), ww);
@@ -563,7 +597,7 @@ const ISO = (() => {
           if (k === "host") host(ctx, local(p, s, HS), d.hostAlert, pulse);
           else if (k === "router") router(ctx, local(p, s, RS), d.net, pulse);
           else if (k === "power") powerUnit(ctx, p, s, d.hw, this.spin, pulse);
-          else platform(ctx, p, s.x, s.y, s.s, byKey[k], pulse);
+          else platform(ctx, p, s.x, s.y, s.s, byKey[k], pulse, flow);
         };
         if (k === focus && fk > 0) poly(ctx, quad(p, s, .03), rgba(AC, .16 * fk), rgba(AC, .9 * fk), 2.5 * D + .4);
         if (a >= 1 && dim >= 1) { draw(); return; }

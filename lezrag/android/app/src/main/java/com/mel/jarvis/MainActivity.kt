@@ -80,6 +80,8 @@ sealed class Screen {
     data object Network : Screen()
     data class Browser(val url: String? = null) : Screen()
     data object Hardware : Screen()
+    data object Storage : Screen()
+    data object Forecast : Screen()
 }
 
 data class ChatMsg(val mine: Boolean, val text: String, val error: Boolean = false,
@@ -418,6 +420,8 @@ class MainActivity : FragmentActivity() {
                             Screen.Network -> NetworkScreen(state)
                             is Screen.Browser -> BrowserScreen(state, s.url)
                             Screen.Hardware -> HardwareScreen(state)
+                            Screen.Storage -> com.mel.jarvis.ui.StorageScreen(state)
+                            Screen.Forecast -> com.mel.jarvis.ui.ForecastScreen(state)
                         }
                     }
                     Toast(state)

@@ -169,6 +169,7 @@ def parse(message: str) -> Command | None:
     try:
         lex = shlex.shlex(text, posix=True, punctuation_chars=True)
         lex.whitespace_split = True
+        lex.commenters = ""        # bash only starts a comment at a word's start: "a#; reboot" runs reboot
         tokens = list(lex)
     except ValueError:             # unbalanced quotes
         if forced:
@@ -229,8 +230,10 @@ FILTERS = {"grep", "egrep", "fgrep", "sort", "uniq", "head", "tail", "wc", "cut"
 
 
 def _filter_ok(seg: list[str]) -> bool:
-    if seg[0] == "sort" and any(a == "-o" or a.startswith("--output") for a in seg):
+    if seg[0] == "sort" and any(a == "-o" or a.startswith(("-o", "--output", "--compress-program")) for a in seg):
         return False
+    if seg[0] == "uniq" and len([a for a in seg[1:] if not a.startswith("-") or a == "-"]) > 1:
+        return False               # uniq IN OUT writes OUT
     if seg[0] == "tail" and _has(seg, "-f", "-F", "--follow"):
         return False
     return True
@@ -243,6 +246,8 @@ def _adjust(seg: list[str], text: str) -> str:
         return text.replace("ping", "ping -c 4", 1)
     if prog == "top" and "-b" not in seg:
         return text.replace("top", "top -b -n 1", 1)
+    if prog == "top" and not any(a.startswith("-n") for a in seg):
+        return text.replace("top", "top -n 1", 1)
     if prog == "docker" and len(seg) > 1 and seg[1] == "stats" and "--no-stream" not in seg:
         return text.replace("stats", "stats --no-stream", 1)
     return text
@@ -317,7 +322,9 @@ def _date(seg):
 
 
 def _hostname(seg):
-    return READ if all(a.startswith("-") for a in seg[1:]) else CHANGE
+    return READ if all(a in ("-s", "-f", "-d", "-i", "-I", "-A", "-a", "-y", "--short", "--fqdn", "--long",
+                             "--domain", "--ip-address", "--all-ip-addresses", "--all-fqdns", "--alias",
+                             "-V", "--version", "-h", "--help") for a in seg[1:]) else CHANGE
 
 
 def _ss(seg):
@@ -345,6 +352,8 @@ def _journalctl(seg):
 
 
 def _dmesg(seg):
+    if _has(seg, "-w", "-W", "--follow", "--follow-new"):
+        raise _never_ends("dmesg -w")
     return CHANGE if _has(seg, "-C", "-c", "--clear", "--read-clear", "-D", "-E", "-n", "--console-off",
                           "--console-on", "--console-level") else READ
 
@@ -360,7 +369,8 @@ def _find(seg):
 
 def _ping(seg):
     for i, a in enumerate(seg):
-        if a == "-c" and i + 1 < len(seg) and seg[i + 1].isdigit() and int(seg[i + 1]) > 20:
+        n = seg[i + 1] if a == "-c" and i + 1 < len(seg) else a[2:] if a.startswith("-c") else ""
+        if n.isdigit() and int(n) > 20:
             raise Refused(t("At most 20 pings from the chat.", "20 طلب ping كحد أقصى من المحادثة."))
     if _has(seg, "-f"):
         return CHANGE
@@ -371,8 +381,14 @@ def _curl(seg):
     for i, a in enumerate(seg[1:], 1):
         if a in ("-X", "--request") and i + 1 < len(seg) and seg[i + 1].upper() not in ("GET", "HEAD"):
             return CHANGE
+        if a.startswith("--request=") and a.split("=", 1)[1].upper() not in ("GET", "HEAD"):
+            return CHANGE
+        if "%output{" in a:          # -w '%output{file}' writes a file
+            return CHANGE
     if _has(seg, "-d", "--data", "--data-raw", "--data-binary", "--data-urlencode", "-F", "--form", "-T",
-            "--upload-file", "-o", "-O", "--output", "--remote-name", "-K", "--config", "--json"):
+            "--upload-file", "-o", "-O", "--output", "--remote-name", "-K", "--config", "--json",
+            "-c", "--cookie-jar", "-D", "--dump-header", "--trace", "--trace-ascii", "--stderr", "--libcurl",
+            "--etag-save", "--hsts", "--alt-svc", "--output-dir", "--remote-name-all", "--create-dirs"):
         return CHANGE
     return READ
 
@@ -461,7 +477,7 @@ def _docker(seg):
         opts, i = [], seg.index("exec") + 1
         while i < len(seg) and seg[i].startswith("-"):
             opts.append(seg[i])
-            i += 2 if seg[i] in ("-e", "--env", "-u", "--user", "-w", "--workdir", "--env-file") else 1
+            i += 2 if seg[i] in ("-e", "--env", "-u", "--user", "-w", "--workdir", "--env-file", "--detach-keys") else 1
         if any(o in ("-i", "-t", "-it", "-ti", "--interactive", "--tty") for o in opts):
             raise _interactive("docker exec -it")
         inner = seg[i + 1:]
@@ -519,6 +535,9 @@ def _apt(seg):
 
 
 def _dpkg(seg):
+    if not all(a in ("-l", "-L", "-s", "-S", "-p", "--list", "--listfiles", "--status", "--search", "--print-avail",
+                     "--get-selections", "--audit", "-C") or not a.startswith("-") for a in seg[1:]):
+        return CHANGE
     if any(a in ("-l", "-L", "-s", "-S", "-p", "--list", "--listfiles", "--status", "--search", "--print-avail",
                  "--get-selections", "--audit", "-C") for a in seg[1:]):
         return READ
@@ -543,12 +562,24 @@ def _smartctl(seg):
 def _sql_read(sql: str) -> bool:
     s = sql.strip().rstrip(";").strip()
     return bool(re.match(r"(?is)^(select|show|describe|desc|explain|\\d|\\l|\\dt|\\du|\\x|\\conninfo)\b", s)) \
-        and ";" not in s and not re.search(r"(?i)\binto\s+outfile\b|\bpg_sleep\b|\bset\s", s)
+        and ";" not in s and not SQL_WRITES.search(s)
+
+
+SQL_WRITES = re.compile(           # things a SELECT or EXPLAIN can do besides reading
+    r"(?is)\binto\b|\bset\s|\bexplain\b.*\banaly[sz]e\b|\bfor\s+(update|share|no\s+key)\b|"
+    r"\b(pg_sleep|pg_terminate_backend|pg_cancel_backend|pg_reload_conf|pg_rotate_logfile|pg_switch_wal|"
+    r"pg_create_\w+|pg_drop_\w+|pg_advisory\w*|pg_read_\w*file|pg_ls_dir|pg_promote|setval|nextval|set_config|"
+    r"lo_\w+|dblink\w*|load_file|get_lock|release_lock|sleep|benchmark|writefile|readfile|load_extension|edit|"
+    r"fts3_tokenizer)\s*\(")
 
 
 def _mariadb(seg):
     if any(a == "-p" or (a.startswith("-p") and len(a) > 2) or a.startswith("--password") for a in seg[1:]):
         raise _no_password_args(seg[0])
+    if any(a.split("=")[0] in ("--init-command", "--tee", "--pager", "--plugin-dir", "--default-auth",
+                                "--defaults-file", "--defaults-extra-file", "--load-data-local-dir", "--local-infile")
+           for a in seg[1:]):
+        return CHANGE
     sql = None
     for i, a in enumerate(seg[1:], 1):
         if a in ("-e", "--execute") and i + 1 < len(seg):
@@ -563,6 +594,8 @@ def _mariadb(seg):
 
 
 def _psql(seg):
+    if _has(seg, "-f", "--file", "-o", "--output", "-L", "--log-file"):
+        return CHANGE
     sql = None
     for i, a in enumerate(seg[1:], 1):
         if a in ("-c", "--command") and i + 1 < len(seg):
@@ -609,11 +642,32 @@ def _redis(seg):
         return CHANGE
     if cmd in ("SLOWLOG", "LATENCY") and rest and rest[0] == "RESET":
         return CHANGE
+    if cmd == "MEMORY" and rest[:1] == ["PURGE"]:
+        return CHANGE
     return READ if cmd in REDIS_READ else CHANGE
 
 
+SQLITE_OPTS = {"-readonly", "-header", "-noheader", "-column", "-csv", "-json", "-line", "-list", "-box", "-table",
+               "-markdown", "-html", "-quote", "-batch"}
+SQLITE_DOT = {".tables", ".schema", ".indexes", ".indices", ".databases", ".dbinfo", ".mode", ".headers",
+              ".show", ".help", ".dump", ".fullschema", ".width"}
+
+
 def _sqlite3(seg):
-    return READ if "-readonly" in seg else CHANGE
+    """READ only with -readonly, plain display options, and SELECTs or listing dot-commands: the CLI's
+    .shell/.system/.output/.load and writefile() act even on a read-only database."""
+    if "-readonly" not in seg:
+        return CHANGE
+    rest = [a for a in seg[1:] if a not in SQLITE_OPTS]
+    if any(a.startswith("-") for a in rest):
+        return CHANGE
+    for a in rest[1:]:                 # rest[0] is the database file
+        if a.startswith("."):
+            if a.split()[0] not in SQLITE_DOT:
+                return CHANGE
+        elif not _sql_read(a):
+            return CHANGE
+    return READ
 
 
 def _su(seg):
@@ -621,9 +675,12 @@ def _su(seg):
     if "-c" in seg and seg.index("-c") + 1 < len(seg):
         inner = seg[seg.index("-c") + 1]
         try:
-            return _segment(shlex.split(inner)) or CHANGE
+            lex = shlex.shlex(inner, posix=True, punctuation_chars=True)
+            lex.whitespace_split, lex.commenters = True, ""
+            kind, _ = classify(list(lex), inner)
         except ValueError:
             return CHANGE
+        return kind or CHANGE
     raise _interactive("su")
 
 
@@ -635,7 +692,10 @@ def _runuser(seg):
 
 
 def _git(seg):
-    sub, rest = _sub(seg, ("-C", "-c", "--git-dir", "--work-tree"))
+    if any(a in ("-c", "--config-env", "--exec-path") or a.startswith(("--config-env=", "--exec-path=", "--output",
+           "-O", "--open-files-in-pager", "--ext-diff", "--textconv")) for a in seg[1:]):
+        return CHANGE              # -c core.fsmonitor=…, grep -O<cmd> and diff drivers run programs; --output writes
+    sub, rest = _sub(seg, ("-C", "--git-dir", "--work-tree"))
     if sub in ("status", "log", "diff", "show", "blame", "shortlog", "ls-files", "rev-parse", "describe",
                "reflog", "whatchanged", "grep", "ls-remote", "count-objects"):
         return READ
@@ -692,10 +752,22 @@ def _tcpdump(seg):
     return CHANGE if _has(seg, "-w") else READ
 
 
+def _tree(seg):
+    return CHANGE if _has(seg, "-o") else READ
+
+
+def _file(seg):
+    return CHANGE if _has(seg, "-C", "--compile") else READ
+
+
 def _timedatectl(seg):
     sub, _ = _sub(seg)
     return READ if sub in ("", "status", "show", "list-timezones", "timesync-status", "show-timesync") else CHANGE
 
+
+_NPM = _subcommands({"ls", "list", "outdated", "view", "info", "-v", "--version", "doctor", "audit"},
+                   {"install", "i", "ci", "uninstall", "remove", "update", "run", "start", "test", "init",
+                    "publish", "link", "exec", "rebuild", "cache", "prune", "dedupe"})
 
 RULES = {
     "date": _date, "hostname": _hostname, "ss": _ss, "sensors": _sensors, "tail": _tail, "journalctl": _journalctl,
@@ -704,7 +776,7 @@ RULES = {
     "apt": _apt, "apt-get": _apt, "apt-cache": _apt, "dpkg": _dpkg, "kill": _kill, "smartctl": _smartctl,
     "mariadb": _mariadb, "mysql": _mariadb, "psql": _psql, "redis-cli": _redis, "sqlite3": _sqlite3, "su": _su,
     "runuser": _runuser, "git": _git, "jarvis": _jarvis, "lezrag-hw": _lezrag_hw, "lezrag-net": _lezrag_net,
-    "tcpdump": _tcpdump, "timedatectl": _timedatectl,
+    "tcpdump": _tcpdump, "timedatectl": _timedatectl, "tree": _tree, "file": _file,
     "qm": _subcommands({"list", "status", "config", "listsnapshot", "pending", "showcmd", "help"},
                        {"start", "stop", "shutdown", "reboot", "reset", "suspend", "resume", "set", "resize",
                         "snapshot", "rollback", "delsnapshot", "unlock", "destroy", "clone", "migrate", "create",
@@ -727,9 +799,7 @@ RULES = {
                                  or seg[1:3] in (["osd", "ls"], ["osd", "tree"], ["osd", "df"], ["osd", "stat"],
                                                  ["mon", "stat"], ["mon", "dump"])) else
     (CHANGE if len(seg) > 1 else None),
-    "npm": _subcommands({"ls", "list", "outdated", "view", "info", "-v", "--version", "doctor", "audit"},
-                        {"install", "i", "ci", "uninstall", "remove", "update", "run", "start", "test", "init",
-                         "publish", "link", "exec", "rebuild", "cache", "prune", "dedupe"}),
+    "npm": lambda seg: CHANGE if "fix" in seg[2:] else _NPM(seg),
     "composer": _subcommands({"show", "outdated", "depends", "why", "why-not", "licenses", "diagnose", "-V",
                               "--version", "validate", "info", "search"},
                              {"install", "require", "remove", "update", "dump-autoload", "create-project", "run",

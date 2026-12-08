@@ -1,7 +1,7 @@
 #!/bin/bash
 # /usr/local/sbin/jarvis-host-helper on the Proxmox HOST.
 # Jarvis's SSH key is locked to this script (authorized_keys: restrict,command=...).
-# It runs only these fixed sub-commands, with validated arguments (read-only, except `net block/unblock`
+# It runs only these fixed sub-commands, with validated arguments (read-only, except `net block/unblock`, `hw profile`
 # and `tunnel open/close`, the test links of Lezrag's sites in CT 100).
 set -euo pipefail
 read -r -a a <<< "${SSH_ORIGINAL_COMMAND:-}"
@@ -44,11 +44,24 @@ case "$cmd" in
   net)                     # net <sub> [args]: network monitoring (lezrag-net); block/unblock run only after the owner approved in Lezrag
     sub=${a[1]:-}
     case "$sub" in
-      overview|rates|traffic|conns|sites|http|files|devices|scans|auth|watch|wan|ctips|captures|blocked|capture|capture-report|block|unblock) ;;
+      overview|rates|traffic|conns|sites|http|files|devices|scans|auth|watch|wan|wan-hours|ctips|captures|blocked|capture|capture-report|block|unblock) ;;
       *) deny ;;
     esac
     for x in "${a[@]:2}"; do [[ "$x" =~ ^[A-Za-z0-9./:_-]{1,64}$ ]] || deny; done
     exec /usr/local/sbin/lezrag-net "$sub" "${a[@]:2}" ;;
+  backups)                 # every backup file on the backup storages, as JSON (read-only: Lezrag's API token
+                           # can't list them without VM.Backup, a write privilege it shouldn't have)
+    exec python3 -c '
+import json, socket, subprocess
+node = socket.gethostname()
+out = []
+for line in subprocess.run(["pvesm", "status", "--content", "backup"], capture_output=True, text=True).stdout.splitlines()[1:]:
+    s = line.split()[0]
+    r = subprocess.run(["pvesh", "get", f"/nodes/{node}/storage/{s}/content", "--content", "backup", "--output-format", "json"],
+                       capture_output=True, text=True)
+    for v in json.loads(r.stdout or "[]"):
+        out.append({k: v.get(k) for k in ("volid", "vmid", "ctime", "size", "format", "notes")} | {"storage": s})
+print(json.dumps(out))' ;;
   hw)                      # hw read | hw profile [quiet|balanced|performance]: power, temperatures, cooling profile
     sub=${a[1]:-}
     case "$sub" in
