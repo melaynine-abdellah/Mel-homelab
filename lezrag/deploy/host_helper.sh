@@ -76,8 +76,21 @@ case "$cmd" in
           since=$(systemctl show -p ActiveEnterTimestamp --value "lezrag-tunnel@$n" 2>/dev/null)
           u=$(journalctl -u "lezrag-tunnel@$n" --since "${since:-today}" --no-pager -o cat 2>/dev/null \
               | grep -o "https://[a-z0-9-]*\.trycloudflare\.com" | tail -1)
+          printf "%s\t%s\t%s\t%s\n" "$n" "$HOST" "$st" "$u"; done
+        for f in /etc/systemd/system/*-tunnel.service; do      # tunnels set up by hand, e.g. portfolio-tunnel
+          [ -e "$f" ] && grep -q cloudflared "$f" || continue; unit=$(basename "$f" .service); n=${unit%-tunnel}
+          [ -e "/etc/lezrag-tunnels/$n.env" ] && continue
+          HOST=$(grep -o -- "--http-host-header [^ ]*" "$f" | cut -d" " -f2)
+          st=$(systemctl is-active "$unit" 2>/dev/null || true)
+          since=$(systemctl show -p ActiveEnterTimestamp --value "$unit" 2>/dev/null)
+          u=$(journalctl -u "$unit" --since "${since:-today}" --no-pager -o cat 2>/dev/null \
+              | grep -o "https://[a-z0-9-]*\.trycloudflare\.com" | tail -1)
           printf "%s\t%s\t%s\t%s\n" "$n" "$HOST" "$st" "$u"; done' ;;
       open)
+        if pct exec "$T" -- test -e "/etc/systemd/system/$name-tunnel.service"; then   # a tunnel set up by hand
+          pct exec "$T" -- systemctl enable "$name-tunnel" >/dev/null 2>&1
+          exec pct exec "$T" -- systemctl restart "$name-tunnel"
+        fi
         host=${a[3]:-}; [[ "$host" =~ ^[a-z0-9][a-z0-9.-]{0,120}$ ]] || deny
         pct exec "$T" -- sh -c 'cat > /etc/systemd/system/lezrag-tunnel@.service' <<'UNIT'
 [Unit]
@@ -99,6 +112,9 @@ UNIT
         pct exec "$T" -- systemctl enable "lezrag-tunnel@$name" >/dev/null 2>&1
         exec pct exec "$T" -- systemctl restart "lezrag-tunnel@$name" ;;
       close)
+        if pct exec "$T" -- test -e "/etc/systemd/system/$name-tunnel.service"; then
+          exec pct exec "$T" -- systemctl disable --now "$name-tunnel"
+        fi
         pct exec "$T" -- systemctl disable --now "lezrag-tunnel@$name" >/dev/null 2>&1 || true
         exec pct exec "$T" -- rm -f "/etc/lezrag-tunnels/$name.env" ;;
     esac ;;

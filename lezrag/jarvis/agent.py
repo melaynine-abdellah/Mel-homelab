@@ -80,6 +80,14 @@ def _tool_output(name: str, args: dict, source: str) -> str:
     return text
 
 
+_DASHES = str.maketrans({"\u2010": "-", "\u2011": "-"})
+
+
+def plain_dashes(text: str) -> str:
+    """Some models write the hyphens of links and names as U+2010/U+2011: a tapped link then opens the wrong address."""
+    return (text or "").translate(_DASHES)
+
+
 def _clean_args(name: str, args) -> dict:
     """Models sometimes send arguments a tool doesn't take (often an empty key for tools without
     parameters), which would fail the call: keep only the declared ones."""
@@ -191,6 +199,7 @@ class Agent:
                 step_text: list[str] = []
                 for kind, val in self.llm.stream(self.messages, self.specs):
                     if kind == "delta":
+                        val = plain_dashes(val)
                         step_text.append(val)
                         pub.text("delta", val)
                         yield "delta", val
@@ -202,7 +211,7 @@ class Agent:
                 pub.flush()
                 models.append(self.llm.last_model)
                 calls = getattr(msg, "tool_calls", None) or []
-                content = msg.content or "".join(step_text)
+                content = plain_dashes(msg.content or "".join(step_text))
                 if not calls:
                     self.messages.append({"role": "assistant", "content": content})
                     answer_parts.append(content)

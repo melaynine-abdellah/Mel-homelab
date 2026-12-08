@@ -60,6 +60,7 @@ class Sites(unittest.TestCase):
         self.assertEqual(REGISTRY["site_deploy"].tier, Tier.REVERSIBLE)
         self.assertEqual(REGISTRY["site_deploy_external"].tier, Tier.DESTRUCTIVE)
         self.assertEqual(REGISTRY["site_remove"].tier, Tier.DESTRUCTIVE)
+        self.assertEqual(REGISTRY["tunnel_list"].tier, Tier.READ)
         with self.assertRaises(ToolRefused):
             S.site_deploy("https://github.com/someone-else/app")
 
@@ -124,6 +125,13 @@ class Files(unittest.TestCase):
                     "*** Begin Patch\n*** End Patch"):
             with self.assertRaises(ToolRefused, msg=bad):
                 F.parse_patch(bad)
+
+
+class Answers(unittest.TestCase):
+    def test_links_keep_plain_hyphens(self):
+        from jarvis.agent import plain_dashes
+        self.assertEqual(plain_dashes("https://teenage\u2011loan\u2010x.trycloudflare.com"),
+                         "https://teenage-loan-x.trycloudflare.com")
 
 
 class Web(unittest.TestCase):

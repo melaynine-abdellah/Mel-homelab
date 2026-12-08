@@ -162,8 +162,8 @@ def _tunnels() -> dict[str, dict]:
     return out
 
 
-def _open_link(name: str, wait: float = 20) -> str | None:
-    helper("tunnel", "open", name, f"{name}.{domain()}")
+def _open_link(name: str, wait: float = 20, host: str = "") -> str | None:
+    helper("tunnel", "open", name, host or f"{name}.{domain()}")
     end = time.time() + wait
     while time.time() < end:
         t = _tunnels().get(name) or {}
@@ -244,6 +244,15 @@ def site_deploy_external(repo: str, name: str = "", port: int = 0, branch: str =
     return _deploy(repo, name, port, branch)
 
 
+@tool("tunnel_list",
+      "Every public link (Cloudflare quick tunnel) in container 100: the sites Lezrag deployed and the ones set up by "
+      "hand, such as the portfolio. Use it first for any question about a public, test or Cloudflare link.",
+      domain="coolify")
+def tunnel_list() -> list[dict]:
+    return [{"name": n, "state": t["state"], "public_link": t["link"] if t["state"] == "active" else None,
+             "sends_to_host": t["host"]} for n, t in _tunnels().items()]
+
+
 @tool("site_link", "The public test link of a site (opening it if it was closed is site_open_link).",
       obj({"name": NAME}, ["name"]), domain="coolify")
 def site_link(name: str) -> dict:
@@ -251,11 +260,18 @@ def site_link(name: str) -> dict:
     return {"site": name, "state": t.get("state", "closed"), "test_link": t.get("link")}
 
 
-@tool("site_open_link", "Open (or reopen) the public test link of a site.", obj({"name": NAME}, ["name"]),
+@tool("site_open_link",
+      "Open (or reopen) the public link of a site, or of a tunnel from tunnel_list such as the portfolio. "
+      "Reopening gives a new address.", obj({"name": NAME}, ["name"]),
       tier=Tier.REVERSIBLE, domain="coolify")
 def site_open_link(name: str) -> dict:
-    _site(check_name(name))
-    return {"site": name, "test_link": _open_link(name) or "opening: ask site_link in a few seconds"}
+    known = _tunnels().get(check_name(name))
+    if known is None:
+        _site(name)                              # only sites Lezrag deployed get a new tunnel
+    elif known["state"] == "active" and known["link"]:
+        return {"site": name, "test_link": known["link"], "note": "already open"}
+    link = _open_link(name, host=(known or {}).get("host", ""))
+    return {"site": name, "test_link": link or "opening: ask site_link in a few seconds"}
 
 
 @tool("site_close_link", "Close the public test link of a site. The app keeps running on its local address.",
