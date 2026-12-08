@@ -2,6 +2,8 @@
 
 <p><a href="README.md">English</a> · <b>Français</b></p>
 
+**Page d'accueil :** [https://melaynine-abdellah.github.io/Mel-homelab/](https://melaynine-abdellah.github.io/Mel-homelab/) (source dans [landing/](landing/), données d'exemple seulement).
+
 Lezrag tourne dans le conteneur **202** (`lezrag`, anciennement `jarvis`, adresse `CT202_IP`). Il surveille le serveur
 chaque minute, vous alerte par ntfy, répond à vos questions et exécute des actions précises avec des permissions
 séparées. Le plan et la conception sont dans [PLAN.md](PLAN.md) (en anglais). Le code et la commande gardent le premier

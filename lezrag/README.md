@@ -2,6 +2,8 @@
 
 <p><b>English</b> · <a href="README.fr.md">Français</a></p>
 
+**Landing page:** [https://melaynine-abdellah.github.io/Mel-homelab/](https://melaynine-abdellah.github.io/Mel-homelab/) (source in [landing/](landing/), sample data only).
+
 Lezrag runs in container **202** (`lezrag`, formerly `jarvis`, address `CT202_IP`). It watches the server every
 minute, alerts you through ntfy, answers your questions and carries out specific actions under split permissions. The
 plan and the design are in [PLAN.md](PLAN.md). The code and the command keep the project's first name, `jarvis`.

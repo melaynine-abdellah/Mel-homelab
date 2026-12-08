@@ -4,6 +4,8 @@
 
 <p align="center"><b>English</b> · <a href="README.fr.md">Français</a></p>
 
+<p align="center"><a href="https://melaynine-abdellah.github.io/Mel-homelab/"><b>▶ Open the Lezrag landing page</b></a></p>
+
 <p align="center">
   <a href="#tour"><b>Video tour</b></a> ·
   <a href="#machine"><b>Machine</b></a> ·
